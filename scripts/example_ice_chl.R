@@ -5,12 +5,12 @@
 # 3. Run the script. The first run downloads data; later runs use the cache.
 
 # install.packages("remotes")
-# remotes::install_github("AlexRyabov/satjoin", upgrade = "never")
+# remotes::install_github("AlexRyabov/satjoin")
 
 library(satjoin)
 
 # Cache folder: must exist, should not be in Nextcloud/OneDrive/Dropbox.
-options(satjoin.cache = file.path(Sys.getenv("USERPROFILE"), "Documents/satjoin_cache"))  # Windows
+#options(satjoin.cache = file.path(Sys.getenv("USERPROFILE"), "Documents/satjoin_cache"))  # Windows: create satjoin_cache in Documents/
 # options(satjoin.cache = "~/satjoin_cache")                                              # macOS/Linux
 
 # Station table: date, latitude, longitude. Replace with your own file, e.g.
@@ -25,12 +25,12 @@ meta <- data.frame(
 by <- c(lat = "Latitude", lon = "Longitude", time = "date")
 
 # Optional: see which time steps would be downloaded, without downloading.
-# plan <- add_data(meta, "ERDDAP_OCCCI_CHL_8D", by = by, dry_run = TRUE)
+# plan <- add_data(meta, "UB_AMSR_ASI_SIC_1D", by = by, dry_run = TRUE)
 
 meta <- meta |>
-  # Sea ice concentration (NOAA/NSIDC CDR, daily, 25 km, fraction 0-1),
+  # Sea ice concentration Uni Bremen ASI sea ice concentration v5.4, Arctic, daily, 6.25 km (AMSR-E/AMSR2),
   # nearest cell and day.
-  add_data("ERDDAP_NSIDC_CDR_SIC_1D", by = by,
+  add_data("UB_AMSR_ASI_SIC_1D", by = by,
            names = "ice_conc") |>
   # Chlorophyll-a (ESA OC-CCI, 8-day, 4 km), mean over +-0.1 deg lat,
   # +-0.3 deg lon and +-4 days around each station.

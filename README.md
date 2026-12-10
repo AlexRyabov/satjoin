@@ -15,32 +15,34 @@ Status: early development. The interface may still change.
 remotes::install_github("AlexRyabov/satjoin", upgrade = "never")
 ```
 
-## Cache folder
+## Cache folder. IMPORTANT! 
 
-Downloaded data are cached in a local folder that you choose. Set it at the
-top of every script that downloads data. The folder must already exist and
+Downloaded data are cached in a local folder that you choose and create before running the script!!. If no cache is set or the folder does not
+exist, the package STOPS with an error and does not create the folder itself.
+Set it at the top of every script that downloads data. 
+The folder must already exist and
 should not be in a synced cloud folder (Nextcloud, OneDrive, Dropbox): the
-cache can grow to several GB.
+cache can grow to several GB. Here few examples:
 
 ```r
-options(satjoin.cache = file.path(Sys.getenv("USERPROFILE"), "Documents/satjoin_cache"))  # Windows
-# macOS/Linux: options(satjoin.cache = "~/satjoin_cache")
-```
+# Windows
+options(satjoin.cache = file.path(Sys.getenv("USERPROFILE"), "Documents/satjoin_cache"))  # macOS/Linux: options(satjoin.cache = "~/satjoin_cache")
+# a folder next to your sources 
+# options(satjoin.cache = file.path("../satjoin_cache"))  ```
 
 As a fallback you can set the environment variable `SATJOIN_CACHE` in
-`~/.Renviron`. There is no default: if no cache is set or the folder does not
-exist, the package stops with an error and does not create the folder itself.
+`~/.Renviron`. 
 
 ## Quick start
 
 ```r
 library(satjoin)
-options(satjoin.cache = "C:/data/satjoin_cache")   # an existing local folder
+options(satjoin.cache = "C:/data/satjoin_cache")   # an existing local folder!!
 
-meta <- read_metadata("samples.xlsx")              # date, Latitude, Longitude
+meta <- read_metadata("samples_fram.xlsx")              # your data, which should include date, Latitude, Longitude 
 
 meta <- meta |>
-  add_data("ERDDAP_NSIDC_CDR_SIC_1D",              # sea ice concentration
+  add_data("UB_AMSR_ASI_SIC_1D",              # sea ice concentration
            by = c(lat = "Latitude", lon = "Longitude", time = "date")) |>
   add_data("ERDDAP_OCCCI_CHL_8D",                  # chlorophyll-a
            by = c(lat = "Latitude", lon = "Longitude", time = "date"),
