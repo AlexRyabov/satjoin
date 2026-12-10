@@ -1,8 +1,6 @@
 # Example: add sea ice concentration and chlorophyll-a to a station table.
 #
-# 1. Install the package once (the repository is private for now, so a
-#    GitHub token is needed: GITHUB_PAT in ~/.Renviron or
-#    gitcreds::gitcreds_set()).
+# 1. Install the package once (see below).
 # 2. Set an existing local cache folder below.
 # 3. Run the script. The first run downloads data; later runs use the cache.
 

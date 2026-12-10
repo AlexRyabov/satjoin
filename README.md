@@ -15,9 +15,6 @@ Status: early development. The interface may still change.
 remotes::install_github("AlexRyabov/satjoin")
 ```
 
-The repository is private for now: you need access to it and a GitHub token
-(`GITHUB_PAT` in `~/.Renviron`, or `gitcreds::gitcreds_set()`).
-
 ## Cache folder
 
 Downloaded data are cached in a local folder that you choose. Set it at the
