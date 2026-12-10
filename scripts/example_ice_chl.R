@@ -5,7 +5,7 @@
 # 3. Run the script. The first run downloads data; later runs use the cache.
 
 # install.packages("remotes")
-# remotes::install_github("AlexRyabov/satjoin")
+# remotes::install_github("AlexRyabov/satjoin", upgrade = "never")
 
 library(satjoin)
 

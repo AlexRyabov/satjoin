@@ -12,7 +12,7 @@ Status: early development. The interface may still change.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("AlexRyabov/satjoin")
+remotes::install_github("AlexRyabov/satjoin", upgrade = "never")
 ```
 
 ## Cache folder
