@@ -6,10 +6,6 @@
 .Rprofile
 renv/library/
 renv/staging/
-data/cache/*
-!data/cache/.gitkeep
-data/output/*
-!data/output/.gitkeep
 *.tar.gz
 satjoin.Rcheck/
 *.bak
