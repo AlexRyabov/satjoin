@@ -26,7 +26,8 @@ should not be in a synced cloud folder (Nextcloud, OneDrive, Dropbox): the
 cache can grow to several GB.
 
 ```r
-options(satjoin.cache = file.path(Sys.getenv("USERPROFILE"), "Documents/satjoin_cache"))
+options(satjoin.cache = file.path(Sys.getenv("USERPROFILE"), "Documents/satjoin_cache"))  # Windows
+# macOS/Linux: options(satjoin.cache = "~/satjoin_cache")
 ```
 
 As a fallback you can set the environment variable `SATJOIN_CACHE` in
