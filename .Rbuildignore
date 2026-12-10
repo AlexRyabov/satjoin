@@ -1,0 +1,12 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^renv$
+^renv\.lock$
+^\.Renviron$
+^\.Rprofile$
+^data$
+^scripts$
+^README\.Rmd$
+^\.gitkeep$
+^.*/\.gitkeep$
+^\.gitattributes$

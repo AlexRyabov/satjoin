@@ -1,0 +1,1091 @@
+Row Type,Variable Name,Attribute Name,Data Type,Value
+attribute,NC_GLOBAL,cdm_data_type,String,Grid
+attribute,NC_GLOBAL,comment,String,See summary attribute
+attribute,NC_GLOBAL,Conventions,String,"CF-1.7, COARDS, ACDD-1.3"
+attribute,NC_GLOBAL,creation_date,String,Thu Oct 15 02:29:06 2026
+attribute,NC_GLOBAL,creator_email,String,help@esa-oceancolour-cci.org
+attribute,NC_GLOBAL,creator_name,String,Plymouth Marine Laboratory
+attribute,NC_GLOBAL,creator_url,String,https://esa-oceancolour-cci.org
+attribute,NC_GLOBAL,date_created,String,2022-08-17T01:51:48Z
+attribute,NC_GLOBAL,defaultGraphQuery,String,&.vars=longitude%7Clatitude%7Cchlor_a
+attribute,NC_GLOBAL,Easternmost_Easting,double,179.97916666666663
+attribute,NC_GLOBAL,geospatial_lat_max,double,89.97916666666667
+attribute,NC_GLOBAL,geospatial_lat_min,double,-89.97916666666666
+attribute,NC_GLOBAL,geospatial_lat_resolution,double,0.041666666666666664
+attribute,NC_GLOBAL,geospatial_lat_units,String,degrees_north
+attribute,NC_GLOBAL,geospatial_lon_max,double,179.97916666666663
+attribute,NC_GLOBAL,geospatial_lon_min,double,-179.97916666666666
+attribute,NC_GLOBAL,geospatial_lon_resolution,double,0.04166666666666666
+attribute,NC_GLOBAL,geospatial_lon_units,String,degrees_east
+attribute,NC_GLOBAL,git_commit_hash,String,03a84c0d1f5d4230f3355876add4bafc0f99a1d4
+attribute,NC_GLOBAL,history,String,"Source data were: ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260914-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260915-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260916-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260917-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260918-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260919-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260920-fv6.0.nc, ESACCI-OC-L3S-OC_PRODUCTS-MERGED-1D_DAILY_4km_GEO_PML_OCx_QAA-20260921-fv6.0.nc; netcdf_compositor_cci composites  Rrs_412, Rrs_412_bias, Rrs_443, Rrs_443_bias, Rrs_490, Rrs_490_bias, Rrs_510, Rrs_510_bias, Rrs_560, Rrs_560_bias, Rrs_665, Rrs_665_bias, adg_412, adg_412_bias, adg_443, adg_443_bias, adg_490, adg_490_bias, adg_510, adg_510_bias, adg_560, adg_560_bias, adg_665, adg_665_bias, aph_412, aph_412_bias, aph_443, aph_443_bias, aph_490, aph_490_bias, aph_510, aph_510_bias, aph_560, aph_560_bias, aph_665, aph_665_bias, atot_412, atot_443, atot_490, atot_510, atot_560, atot_665, bbp_412, bbp_443, bbp_490, bbp_510, bbp_560, bbp_665, chlor_a, chlor_a_log10_bias, kd_490, kd_490_bias, water_class1, water_class10, water_class11, water_class12, water_class13, water_class14, water_class2, water_class3, water_class4, water_class5, water_class6, water_class7, water_class8, water_class9 with --mean,  Rrs_412_rmsd, Rrs_443_rmsd, Rrs_490_rmsd, Rrs_510_rmsd, Rrs_560_rmsd, Rrs_665_rmsd, adg_412_rmsd, adg_443_rmsd, adg_490_rmsd, adg_510_rmsd, adg_560_rmsd, adg_665_rmsd, aph_412_rmsd, aph_443_rmsd, aph_490_rmsd, aph_510_rmsd, aph_560_rmsd, aph_665_rmsd, chlor_a_log10_rmsd, kd_490_rmsd with --root-mean-square, and  MERIS_nobs, MODISA_nobs, OLCI-A_nobs, OLCI-B_nobs, SeaWiFS_nobs, VIIRS_nobs, total_nobs - with --total"
+attribute,NC_GLOBAL,id,String,ESACCI-OC-L3S-OC_PRODUCTS-MERGED-8D_DAILY_4km_GEO_PML_OCx_QAA-20260914-fv6.0.nc
+attribute,NC_GLOBAL,infoUrl,String,https://esa-oceancolour-cci.org/
+attribute,NC_GLOBAL,institution,String,Plymouth Marine Laboratory
+attribute,NC_GLOBAL,keywords,String,"490nm, 8day, absorption, adg_412, adg_412_bias, adg_412_rmsd, adg_443, adg_443_bias, adg_443_rmsd, adg_490, adg_490_bias, adg_490_rmsd, adg_510, adg_510_bias, adg_510_rmsd, adg_560, adg_560_bias, adg_560_rmsd, adg_665, adg_665_bias, adg_665_rmsd, air, algorithm, algorithms, all, all-v6.0-8day, aph_412, aph_412_bias, aph_412_rmsd, aph_443, aph_443_bias, aph_443_rmsd, aph_490, aph_490_bias, aph_490_rmsd, aph_510, aph_510_bias, aph_510_rmsd, aph_560, aph_560_bias, aph_560_rmsd, aph_665, aph_665_bias, aph_665_rmsd, aqua, area, array, array-data, atmosphere, atmospheric, atot_412, atot_443, atot_490, atot_510, atot_560, atot_665, attenuation, backscattering, backwards, bbp_412, bbp_443, bbp_490, bbp_510, bbp_560, bbp_665, bbw, bias, bin, blended, cci, cell, chemistry, chlor_a, chlor_a_log10_bias, chlor_a_log10_rmsd, chlorophyll, chlorophyll-a, class, coefficient, color, colour, combination, compositing, comprehensive, concentration, contributing, count, coverage, data, defined, depending, derived, detrital, difference, dissolved, downwelling, earth, Earth Science > Atmosphere > Atmospheric Radiation > Radiative Flux, Earth Science > Oceans > Ocean Chemistry > Chlorophyll, Earth Science > Oceans > Ocean Optics > Absorption, Earth Science > Oceans > Ocean Optics > Attenuation/Transmission, Earth Science > Oceans > Ocean Optics > Radiance, emerging, equation, esa, field, field-of-view, flux, following, gac, generated, global, imager, imager/radiometer, imaging, infrared, irradiance, kd_490, kd_490_bias, kd_490_rmsd, laboratory, lac, large, latitude, leaving, lee, local, log, log-transformed, log10, log10-transformed, longitude, marine, mass, mass_concentration_of_chlorophyll_a_in_sea_water, material, mean, membership, memberships, meris, MERIS_nobs_sum, model, moderate, modis, MODISA_nobs_sum, normalised, not, number, observation, observations, oc2, ocean, ocean color, ocean colour, oceans, oci, oci2, ocx, OLCI_A_nobs_sum, OLCI_B_nobs_sum, optical, optical properties, optics, over, parameterised, particulate, period, phytoplankton, plymouth, product, properties, qaa, quality, radiance, radiation, radiative, radiometer, ratio, reflectance, resolution, root, root-mean-square-difference, Rrs_412, Rrs_412_bias, Rrs_412_rmsd, Rrs_443, Rrs_443_bias, Rrs_443_rmsd, Rrs_490, Rrs_490_bias, Rrs_490_rmsd, Rrs_510, Rrs_510_bias, Rrs_510_rmsd, Rrs_560, Rrs_560_bias, Rrs_560_rmsd, Rrs_665, Rrs_665_bias, Rrs_665_rmsd, satellite, scattering, science, sea, sea-wide, seadas, seawater, seawifs, SeaWiFS_nobs_sum, sensor, spectroradiometer, square, statistics, stewardship, suite, surface, surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air, system, time, total, total_nobs_sum, transformed, transmission, upwelling, using, v6.0, view, viirs, VIIRS_nobs_sum, visible, volume, volume_absorption_coefficient_of_radiative_flux_in_sea_water, volume_attenuation_coefficient_of_downwelling_radiative_flux_in_sea_water, volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water, water, water-leaving, water_class1, water_class10, water_class11, water_class12, water_class13, water_class14, water_class2, water_class3, water_class4, water_class5, water_class6, water_class7, water_class8, water_class9, wide, within, zhang"
+attribute,NC_GLOBAL,keywords_vocabulary,String,GCMD Science Keywords
+attribute,NC_GLOBAL,license,String,"ESA CCI, EOCIS, and C3S Data Policy: free and open access. When referencing, please use: Ocean Colour Climate Change Initiative dataset, Version 6.0, European Space Agency, available online at https://climate.esa.int/en/projects/ocean-colour/. We would also appreciate being notified of publications so that we can list them on the project website at https://climate.esa.int/en/projects/ocean-colour/, https://eocis.org/, https://climate.copernicus.eu/"
+attribute,NC_GLOBAL,naming_authority,String,uk.ac.pml
+attribute,NC_GLOBAL,NCO,String,"netCDF Operators version 4.7.5 (Homepage = http://nco.sf.net, Code = https://github.com/nco/nco)"
+attribute,NC_GLOBAL,Northernmost_Northing,double,89.97916666666667
+attribute,NC_GLOBAL,number_of_bands_used_to_classify,String,4
+attribute,NC_GLOBAL,number_of_files_composited,int,8
+attribute,NC_GLOBAL,number_of_optical_water_types,String,14
+attribute,NC_GLOBAL,platform,String,"Orbview-2,Aqua,Envisat,Suomi-NPP, Sentinel-3a, Sentinel-3b"
+attribute,NC_GLOBAL,processing_level,String,Level-3
+attribute,NC_GLOBAL,product_version,String,6.0
+attribute,NC_GLOBAL,project,String,"Climate Change Initiative - European Space Agency, the UK Earth Observation Climate Information Service, and Copernicus Climate Change Service"
+attribute,NC_GLOBAL,references,String,"https://climate.esa.int/en/projects/ocean-colour/, https://eocis.org/, https://climate.copernicus.eu/"
+attribute,NC_GLOBAL,sensor,String,"SeaWiFS,MODIS,MERIS,VIIRS,OLCI"
+attribute,NC_GLOBAL,sensors_present,String,OLCIa OLCIb
+attribute,NC_GLOBAL,source,String,"NASA SeaWiFS  L1A and L2 R2018.0 LAC and GAC, MODIS-Aqua L1A and L2 R2018.0, MERIS L1B 3rd reprocessing inc OCL corrections, NASA VIIRS L1A and L2 R2018.0, OLCI L1B"
+attribute,NC_GLOBAL,sourceUrl,String,https://www.oceancolour.org/thredds/dodsC/CCI_ALL-v6.0-8DAY
+attribute,NC_GLOBAL,Southernmost_Northing,double,-89.97916666666666
+attribute,NC_GLOBAL,spatial_resolution,String,4km nominal at equator
+attribute,NC_GLOBAL,standard_name_vocabulary,String,CF Standard Name Table v55
+attribute,NC_GLOBAL,summary,String,"Data products generated by the Ocean Colour component of the European Space Agency Climate Change Initiative project. These files are 8 day composites of merged sensor (MERIS, Moderate Resolution Imaging Spectroradiometer (MODIS) Aqua, Sea-Wide Field-of-View Sensor (SeaWiFS) Local Area Coverage (LAC) & Global Area Coverage (GAC), Visible and Infrared Imager/Radiometer Suite (VIIRS), OLCI) products.  MODIS Aqua and SeaWiFS were band-shifted and bias-corrected to MERIS bands and values using a temporally and spatially varying scheme based on the overlap years of 2003-2007.  VIIRS was band-shifted and bias-corrected in a second stage against the MODIS Rrs that had already been corrected to MERIS levels, for the overlap period 2012-2014; at the third stage Sentinel-3A OLCI was bias corrected against already corrected MODIS, for overlap period 2016-07-01 to 2019-06-30;  at the fourth stage Sentinel-3B OLCI was bias corrected against already corrected Sentinel-3A OLCI, for overlap period 2018-07-01 to 2021-06-30.  VIIRS, MODIS, SeaWiFS and MERIS Rrs were derived from a combination of NASA's l2gen (for basic sensor geometry corrections, etc) and HYGEOS POLYMER (for atmospheric correction). OLCI Rrs were sourced at L1b (already geometrically corrected) and processed with POLYMER.  The Rrs were binned to a sinusoidal 4km level-3 grid, and later to 4km geographic projection, by Brockmann Consult's SNAP.  Derived products were generally computed with the standard algorithms through SeaDAS.  QAA IOPs were derived using the standard SeaDAS algorithm but with a modified backscattering table to match that used in the bandshifting.  The final chlorophyll is a combination of OCI, OCI2, OC2 and OCx, depending on the water class memberships.  Uncertainty estimates were added using the fuzzy water classifier and uncertainty estimation algorithm of Tim Moore as documented in Jackson et al (2017). and updated according to Jackson et al. (in prep)."
+attribute,NC_GLOBAL,time_coverage_duration,String,P8D
+attribute,NC_GLOBAL,time_coverage_end,String,2026-09-22T00:00:00Z
+attribute,NC_GLOBAL,time_coverage_resolution,String,P8D
+attribute,NC_GLOBAL,time_coverage_start,String,1997-09-04T00:00:00Z
+attribute,NC_GLOBAL,title,String,"ESA CCI Ocean Colour Product (CCI ALL-v6.0-8DAY), 0.041666668\u00b0, 1997-present"
+attribute,NC_GLOBAL,tracking_id,String,ed4ac5ca-75c6-48ff-959b-53fb30fd34de
+attribute,NC_GLOBAL,Westernmost_Easting,double,-179.97916666666666
+dimension,time,,double,"nValues=1338, evenlySpaced=false, averageSpacing=7 days 22h 27m 22s"
+attribute,time,_CoordinateAxisType,String,Time
+attribute,time,actual_range,double,"8.733312E8, 1.7900352E9"
+attribute,time,axis,String,T
+attribute,time,ioos_category,String,Time
+attribute,time,long_name,String,Time
+attribute,time,standard_name,String,time
+attribute,time,time_origin,String,01-JAN-1970 00:00:00
+attribute,time,units,String,seconds since 1970-01-01T00:00:00Z
+dimension,latitude,,double,"nValues=4320, evenlySpaced=true, averageSpacing=-0.041666666666666664"
+attribute,latitude,_CoordinateAxisType,String,Lat
+attribute,latitude,actual_range,double,"-89.97916666666666, 89.97916666666667"
+attribute,latitude,axis,String,Y
+attribute,latitude,ioos_category,String,Location
+attribute,latitude,long_name,String,Latitude
+attribute,latitude,standard_name,String,latitude
+attribute,latitude,units,String,degrees_north
+attribute,latitude,valid_max,double,89.97916666666667
+attribute,latitude,valid_min,double,-89.97916666666666
+dimension,longitude,,double,"nValues=8640, evenlySpaced=true, averageSpacing=0.04166666666666666"
+attribute,longitude,_CoordinateAxisType,String,Lon
+attribute,longitude,actual_range,double,"-179.97916666666666, 179.97916666666663"
+attribute,longitude,axis,String,X
+attribute,longitude,ioos_category,String,Location
+attribute,longitude,long_name,String,Longitude
+attribute,longitude,standard_name,String,longitude
+attribute,longitude,units,String,degrees_east
+attribute,longitude,valid_max,double,179.97916666666663
+attribute,longitude,valid_min,double,-179.97916666666666
+variable,Rrs_412,,float,"time, latitude, longitude"
+attribute,Rrs_412,_FillValue,float,9.96921E36
+attribute,Rrs_412,ancillary_variables,String,Rrs_412_rmsd Rrs_412_bias
+attribute,Rrs_412,colorBarMaximum,double,0.02
+attribute,Rrs_412,colorBarMinimum,double,0.0
+attribute,Rrs_412,ioos_category,String,Optical Properties
+attribute,Rrs_412,long_name,String,Sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 412 nm.
+attribute,Rrs_412,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFV13N26
+attribute,Rrs_412,standard_name,String,surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air
+attribute,Rrs_412,units,String,sr-1
+attribute,Rrs_412,units_nonstandard,String,sr^-1
+attribute,Rrs_412,wavelength,int,412
+variable,Rrs_412_bias,,float,"time, latitude, longitude"
+attribute,Rrs_412_bias,_FillValue,float,9.96921E36
+attribute,Rrs_412_bias,colorBarMaximum,double,0.1
+attribute,Rrs_412_bias,colorBarMinimum,double,0.0
+attribute,Rrs_412_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_bias.dat
+attribute,Rrs_412_bias,ioos_category,String,Statistics
+attribute,Rrs_412_bias,long_name,String,Bias of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 412 nm.
+attribute,Rrs_412_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_412_bias,rel,String,uncertainty
+attribute,Rrs_412_bias,units,String,sr-1
+attribute,Rrs_412_bias,units_nonstandard,String,sr^-1
+attribute,Rrs_412_bias,wavelength,int,412
+variable,Rrs_412_rmsd,,float,"time, latitude, longitude"
+attribute,Rrs_412_rmsd,_FillValue,float,9.96921E36
+attribute,Rrs_412_rmsd,colorBarMaximum,double,0.1
+attribute,Rrs_412_rmsd,colorBarMinimum,double,0.0
+attribute,Rrs_412_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_rmsd.dat
+attribute,Rrs_412_rmsd,ioos_category,String,Statistics
+attribute,Rrs_412_rmsd,long_name,String,Root-mean-square-difference of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 412 nm.
+attribute,Rrs_412_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_412_rmsd,rel,String,uncertainty
+attribute,Rrs_412_rmsd,units,String,sr-1
+attribute,Rrs_412_rmsd,units_nonstandard,String,sr^-1
+attribute,Rrs_412_rmsd,wavelength,int,412
+variable,Rrs_443,,float,"time, latitude, longitude"
+attribute,Rrs_443,_FillValue,float,9.96921E36
+attribute,Rrs_443,ancillary_variables,String,Rrs_443_rmsd Rrs_443_bias
+attribute,Rrs_443,colorBarMaximum,double,0.02
+attribute,Rrs_443,colorBarMinimum,double,0.0
+attribute,Rrs_443,ioos_category,String,Optical Properties
+attribute,Rrs_443,long_name,String,Sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 443 nm.
+attribute,Rrs_443,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFV13N26
+attribute,Rrs_443,standard_name,String,surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air
+attribute,Rrs_443,units,String,sr-1
+attribute,Rrs_443,units_nonstandard,String,sr^-1
+attribute,Rrs_443,wavelength,int,443
+variable,Rrs_443_bias,,float,"time, latitude, longitude"
+attribute,Rrs_443_bias,_FillValue,float,9.96921E36
+attribute,Rrs_443_bias,colorBarMaximum,double,0.1
+attribute,Rrs_443_bias,colorBarMinimum,double,0.0
+attribute,Rrs_443_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_bias.dat
+attribute,Rrs_443_bias,ioos_category,String,Statistics
+attribute,Rrs_443_bias,long_name,String,Bias of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 443 nm.
+attribute,Rrs_443_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_443_bias,rel,String,uncertainty
+attribute,Rrs_443_bias,units,String,sr-1
+attribute,Rrs_443_bias,units_nonstandard,String,sr^-1
+attribute,Rrs_443_bias,wavelength,int,443
+variable,Rrs_443_rmsd,,float,"time, latitude, longitude"
+attribute,Rrs_443_rmsd,_FillValue,float,9.96921E36
+attribute,Rrs_443_rmsd,colorBarMaximum,double,0.1
+attribute,Rrs_443_rmsd,colorBarMinimum,double,0.0
+attribute,Rrs_443_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_rmsd.dat
+attribute,Rrs_443_rmsd,ioos_category,String,Statistics
+attribute,Rrs_443_rmsd,long_name,String,Root-mean-square-difference of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 443 nm.
+attribute,Rrs_443_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_443_rmsd,rel,String,uncertainty
+attribute,Rrs_443_rmsd,units,String,sr-1
+attribute,Rrs_443_rmsd,units_nonstandard,String,sr^-1
+attribute,Rrs_443_rmsd,wavelength,int,443
+variable,Rrs_490,,float,"time, latitude, longitude"
+attribute,Rrs_490,_FillValue,float,9.96921E36
+attribute,Rrs_490,ancillary_variables,String,Rrs_490_rmsd Rrs_490_bias
+attribute,Rrs_490,colorBarMaximum,double,0.02
+attribute,Rrs_490,colorBarMinimum,double,0.0
+attribute,Rrs_490,ioos_category,String,Optical Properties
+attribute,Rrs_490,long_name,String,Sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 490 nm.
+attribute,Rrs_490,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFV13N26
+attribute,Rrs_490,standard_name,String,surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air
+attribute,Rrs_490,units,String,sr-1
+attribute,Rrs_490,units_nonstandard,String,sr^-1
+attribute,Rrs_490,wavelength,int,490
+variable,Rrs_490_bias,,float,"time, latitude, longitude"
+attribute,Rrs_490_bias,_FillValue,float,9.96921E36
+attribute,Rrs_490_bias,colorBarMaximum,double,0.1
+attribute,Rrs_490_bias,colorBarMinimum,double,0.0
+attribute,Rrs_490_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_bias.dat
+attribute,Rrs_490_bias,ioos_category,String,Statistics
+attribute,Rrs_490_bias,long_name,String,Bias of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 490 nm.
+attribute,Rrs_490_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_490_bias,rel,String,uncertainty
+attribute,Rrs_490_bias,units,String,sr-1
+attribute,Rrs_490_bias,units_nonstandard,String,sr^-1
+attribute,Rrs_490_bias,wavelength,int,490
+variable,Rrs_490_rmsd,,float,"time, latitude, longitude"
+attribute,Rrs_490_rmsd,_FillValue,float,9.96921E36
+attribute,Rrs_490_rmsd,colorBarMaximum,double,0.1
+attribute,Rrs_490_rmsd,colorBarMinimum,double,0.0
+attribute,Rrs_490_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_rmsd.dat
+attribute,Rrs_490_rmsd,ioos_category,String,Statistics
+attribute,Rrs_490_rmsd,long_name,String,Root-mean-square-difference of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 490 nm.
+attribute,Rrs_490_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_490_rmsd,rel,String,uncertainty
+attribute,Rrs_490_rmsd,units,String,sr-1
+attribute,Rrs_490_rmsd,units_nonstandard,String,sr^-1
+attribute,Rrs_490_rmsd,wavelength,int,490
+variable,Rrs_510,,float,"time, latitude, longitude"
+attribute,Rrs_510,_FillValue,float,9.96921E36
+attribute,Rrs_510,ancillary_variables,String,Rrs_510_rmsd Rrs_510_bias
+attribute,Rrs_510,colorBarMaximum,double,0.02
+attribute,Rrs_510,colorBarMinimum,double,0.0
+attribute,Rrs_510,ioos_category,String,Optical Properties
+attribute,Rrs_510,long_name,String,Sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 510 nm.
+attribute,Rrs_510,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFV13N26
+attribute,Rrs_510,standard_name,String,surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air
+attribute,Rrs_510,units,String,sr-1
+attribute,Rrs_510,units_nonstandard,String,sr^-1
+attribute,Rrs_510,wavelength,int,510
+variable,Rrs_510_bias,,float,"time, latitude, longitude"
+attribute,Rrs_510_bias,_FillValue,float,9.96921E36
+attribute,Rrs_510_bias,colorBarMaximum,double,0.1
+attribute,Rrs_510_bias,colorBarMinimum,double,0.0
+attribute,Rrs_510_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_bias.dat
+attribute,Rrs_510_bias,ioos_category,String,Statistics
+attribute,Rrs_510_bias,long_name,String,Bias of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 510 nm.
+attribute,Rrs_510_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_510_bias,rel,String,uncertainty
+attribute,Rrs_510_bias,units,String,sr-1
+attribute,Rrs_510_bias,units_nonstandard,String,sr^-1
+attribute,Rrs_510_bias,wavelength,int,510
+variable,Rrs_510_rmsd,,float,"time, latitude, longitude"
+attribute,Rrs_510_rmsd,_FillValue,float,9.96921E36
+attribute,Rrs_510_rmsd,colorBarMaximum,double,0.1
+attribute,Rrs_510_rmsd,colorBarMinimum,double,0.0
+attribute,Rrs_510_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_rmsd.dat
+attribute,Rrs_510_rmsd,ioos_category,String,Statistics
+attribute,Rrs_510_rmsd,long_name,String,Root-mean-square-difference of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 510 nm.
+attribute,Rrs_510_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_510_rmsd,rel,String,uncertainty
+attribute,Rrs_510_rmsd,units,String,sr-1
+attribute,Rrs_510_rmsd,units_nonstandard,String,sr^-1
+attribute,Rrs_510_rmsd,wavelength,int,510
+variable,Rrs_560,,float,"time, latitude, longitude"
+attribute,Rrs_560,_FillValue,float,9.96921E36
+attribute,Rrs_560,ancillary_variables,String,Rrs_560_rmsd Rrs_560_bias
+attribute,Rrs_560,colorBarMaximum,double,0.02
+attribute,Rrs_560,colorBarMinimum,double,0.0
+attribute,Rrs_560,ioos_category,String,Optical Properties
+attribute,Rrs_560,long_name,String,Sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 560 nm.
+attribute,Rrs_560,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFV13N26
+attribute,Rrs_560,standard_name,String,surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air
+attribute,Rrs_560,units,String,sr-1
+attribute,Rrs_560,units_nonstandard,String,sr^-1
+attribute,Rrs_560,wavelength,int,560
+variable,Rrs_560_bias,,float,"time, latitude, longitude"
+attribute,Rrs_560_bias,_FillValue,float,9.96921E36
+attribute,Rrs_560_bias,colorBarMaximum,double,0.1
+attribute,Rrs_560_bias,colorBarMinimum,double,0.0
+attribute,Rrs_560_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_bias.dat
+attribute,Rrs_560_bias,ioos_category,String,Statistics
+attribute,Rrs_560_bias,long_name,String,Bias of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 560 nm.
+attribute,Rrs_560_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_560_bias,rel,String,uncertainty
+attribute,Rrs_560_bias,units,String,sr-1
+attribute,Rrs_560_bias,units_nonstandard,String,sr^-1
+attribute,Rrs_560_bias,wavelength,int,560
+variable,Rrs_560_rmsd,,float,"time, latitude, longitude"
+attribute,Rrs_560_rmsd,_FillValue,float,9.96921E36
+attribute,Rrs_560_rmsd,colorBarMaximum,double,0.1
+attribute,Rrs_560_rmsd,colorBarMinimum,double,0.0
+attribute,Rrs_560_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_rmsd.dat
+attribute,Rrs_560_rmsd,ioos_category,String,Statistics
+attribute,Rrs_560_rmsd,long_name,String,Root-mean-square-difference of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 560 nm.
+attribute,Rrs_560_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_560_rmsd,rel,String,uncertainty
+attribute,Rrs_560_rmsd,units,String,sr-1
+attribute,Rrs_560_rmsd,units_nonstandard,String,sr^-1
+attribute,Rrs_560_rmsd,wavelength,int,560
+variable,Rrs_665,,float,"time, latitude, longitude"
+attribute,Rrs_665,_FillValue,float,9.96921E36
+attribute,Rrs_665,ancillary_variables,String,Rrs_665_rmsd Rrs_665_bias
+attribute,Rrs_665,colorBarMaximum,double,0.02
+attribute,Rrs_665,colorBarMinimum,double,0.0
+attribute,Rrs_665,ioos_category,String,Optical Properties
+attribute,Rrs_665,long_name,String,Sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 665 nm.
+attribute,Rrs_665,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFV13N26
+attribute,Rrs_665,standard_name,String,surface_ratio_of_upwelling_radiance_emerging_from_sea_water_to_downwelling_radiative_flux_in_air
+attribute,Rrs_665,units,String,sr-1
+attribute,Rrs_665,units_nonstandard,String,sr^-1
+attribute,Rrs_665,wavelength,int,665
+variable,Rrs_665_bias,,float,"time, latitude, longitude"
+attribute,Rrs_665_bias,_FillValue,float,9.96921E36
+attribute,Rrs_665_bias,colorBarMaximum,double,0.1
+attribute,Rrs_665_bias,colorBarMinimum,double,0.0
+attribute,Rrs_665_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_bias.dat
+attribute,Rrs_665_bias,ioos_category,String,Statistics
+attribute,Rrs_665_bias,long_name,String,Bias of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 665 nm.
+attribute,Rrs_665_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_665_bias,rel,String,uncertainty
+attribute,Rrs_665_bias,units,String,sr-1
+attribute,Rrs_665_bias,units_nonstandard,String,sr^-1
+attribute,Rrs_665_bias,wavelength,int,665
+variable,Rrs_665_rmsd,,float,"time, latitude, longitude"
+attribute,Rrs_665_rmsd,_FillValue,float,9.96921E36
+attribute,Rrs_665_rmsd,colorBarMaximum,double,0.1
+attribute,Rrs_665_rmsd,colorBarMinimum,double,0.0
+attribute,Rrs_665_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/rrs/cci_Rrs_rmsd.dat
+attribute,Rrs_665_rmsd,ioos_category,String,Statistics
+attribute,Rrs_665_rmsd,long_name,String,Root-mean-square-difference of sea surface reflectance defined as the ratio of water-leaving radiance to surface irradiance at 665 nm.
+attribute,Rrs_665_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,Rrs_665_rmsd,rel,String,uncertainty
+attribute,Rrs_665_rmsd,units,String,sr-1
+attribute,Rrs_665_rmsd,units_nonstandard,String,sr^-1
+attribute,Rrs_665_rmsd,wavelength,int,665
+variable,adg_412,,float,"time, latitude, longitude"
+attribute,adg_412,_FillValue,float,9.96921E36
+attribute,adg_412,ancillary_variables,String,adg_412_rmsd adg_412_bias
+attribute,adg_412,colorBarMaximum,double,150.0
+attribute,adg_412,colorBarMinimum,double,0.0
+attribute,adg_412,ioos_category,String,Quality
+attribute,adg_412,long_name,String,Absorption coefficient for dissolved and detrital material at 412 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,adg_412,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,adg_412,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,adg_412,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,adg_412,units,String,m-1
+attribute,adg_412,units_nonstandard,String,m^-1
+attribute,adg_412,wavelength,int,412
+variable,adg_412_bias,,float,"time, latitude, longitude"
+attribute,adg_412_bias,_FillValue,float,9.96921E36
+attribute,adg_412_bias,colorBarMaximum,double,0.1
+attribute,adg_412_bias,colorBarMinimum,double,0.0
+attribute,adg_412_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_bias.dat
+attribute,adg_412_bias,ioos_category,String,Statistics
+attribute,adg_412_bias,long_name,String,Bias of absorption coefficient for dissolved and detrital material at 412 nm.
+attribute,adg_412_bias,ref,String,https://www.uncertweb.org
+attribute,adg_412_bias,rel,String,uncertainty
+attribute,adg_412_bias,units,String,m-1
+attribute,adg_412_bias,units_nonstandard,String,m^-1
+attribute,adg_412_bias,wavelength,int,412
+variable,adg_412_rmsd,,float,"time, latitude, longitude"
+attribute,adg_412_rmsd,_FillValue,float,9.96921E36
+attribute,adg_412_rmsd,colorBarMaximum,double,0.1
+attribute,adg_412_rmsd,colorBarMinimum,double,0.0
+attribute,adg_412_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_rmsd.dat
+attribute,adg_412_rmsd,ioos_category,String,Statistics
+attribute,adg_412_rmsd,long_name,String,Root-mean-square-difference of absorption coefficient for dissolved and detrital material at 412 nm.
+attribute,adg_412_rmsd,ref,String,https://www.uncertweb.org
+attribute,adg_412_rmsd,rel,String,uncertainty
+attribute,adg_412_rmsd,units,String,m-1
+attribute,adg_412_rmsd,units_nonstandard,String,m^-1
+attribute,adg_412_rmsd,wavelength,int,412
+variable,adg_443,,float,"time, latitude, longitude"
+attribute,adg_443,_FillValue,float,9.96921E36
+attribute,adg_443,ancillary_variables,String,adg_443_rmsd adg_443_bias
+attribute,adg_443,colorBarMaximum,double,150.0
+attribute,adg_443,colorBarMinimum,double,0.0
+attribute,adg_443,ioos_category,String,Quality
+attribute,adg_443,long_name,String,Absorption coefficient for dissolved and detrital material at 443 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,adg_443,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,adg_443,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,adg_443,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,adg_443,units,String,m-1
+attribute,adg_443,units_nonstandard,String,m^-1
+attribute,adg_443,wavelength,int,443
+variable,adg_443_bias,,float,"time, latitude, longitude"
+attribute,adg_443_bias,_FillValue,float,9.96921E36
+attribute,adg_443_bias,colorBarMaximum,double,0.1
+attribute,adg_443_bias,colorBarMinimum,double,0.0
+attribute,adg_443_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_bias.dat
+attribute,adg_443_bias,ioos_category,String,Statistics
+attribute,adg_443_bias,long_name,String,Bias of absorption coefficient for dissolved and detrital material at 443 nm.
+attribute,adg_443_bias,ref,String,https://www.uncertweb.org
+attribute,adg_443_bias,rel,String,uncertainty
+attribute,adg_443_bias,units,String,m-1
+attribute,adg_443_bias,units_nonstandard,String,m^-1
+attribute,adg_443_bias,wavelength,int,443
+variable,adg_443_rmsd,,float,"time, latitude, longitude"
+attribute,adg_443_rmsd,_FillValue,float,9.96921E36
+attribute,adg_443_rmsd,colorBarMaximum,double,0.1
+attribute,adg_443_rmsd,colorBarMinimum,double,0.0
+attribute,adg_443_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_rmsd.dat
+attribute,adg_443_rmsd,ioos_category,String,Statistics
+attribute,adg_443_rmsd,long_name,String,Root-mean-square-difference of absorption coefficient for dissolved and detrital material at 443 nm.
+attribute,adg_443_rmsd,ref,String,https://www.uncertweb.org
+attribute,adg_443_rmsd,rel,String,uncertainty
+attribute,adg_443_rmsd,units,String,m-1
+attribute,adg_443_rmsd,units_nonstandard,String,m^-1
+attribute,adg_443_rmsd,wavelength,int,443
+variable,adg_490,,float,"time, latitude, longitude"
+attribute,adg_490,_FillValue,float,9.96921E36
+attribute,adg_490,ancillary_variables,String,adg_490_rmsd adg_490_bias
+attribute,adg_490,colorBarMaximum,double,150.0
+attribute,adg_490,colorBarMinimum,double,0.0
+attribute,adg_490,ioos_category,String,Quality
+attribute,adg_490,long_name,String,Absorption coefficient for dissolved and detrital material at 490 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,adg_490,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,adg_490,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,adg_490,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,adg_490,units,String,m-1
+attribute,adg_490,units_nonstandard,String,m^-1
+attribute,adg_490,wavelength,int,490
+variable,adg_490_bias,,float,"time, latitude, longitude"
+attribute,adg_490_bias,_FillValue,float,9.96921E36
+attribute,adg_490_bias,colorBarMaximum,double,0.1
+attribute,adg_490_bias,colorBarMinimum,double,0.0
+attribute,adg_490_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_bias.dat
+attribute,adg_490_bias,ioos_category,String,Statistics
+attribute,adg_490_bias,long_name,String,Bias of absorption coefficient for dissolved and detrital material at 490 nm.
+attribute,adg_490_bias,ref,String,https://www.uncertweb.org
+attribute,adg_490_bias,rel,String,uncertainty
+attribute,adg_490_bias,units,String,m-1
+attribute,adg_490_bias,units_nonstandard,String,m^-1
+attribute,adg_490_bias,wavelength,int,490
+variable,adg_490_rmsd,,float,"time, latitude, longitude"
+attribute,adg_490_rmsd,_FillValue,float,9.96921E36
+attribute,adg_490_rmsd,colorBarMaximum,double,0.1
+attribute,adg_490_rmsd,colorBarMinimum,double,0.0
+attribute,adg_490_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_rmsd.dat
+attribute,adg_490_rmsd,ioos_category,String,Statistics
+attribute,adg_490_rmsd,long_name,String,Root-mean-square-difference of absorption coefficient for dissolved and detrital material at 490 nm.
+attribute,adg_490_rmsd,ref,String,https://www.uncertweb.org
+attribute,adg_490_rmsd,rel,String,uncertainty
+attribute,adg_490_rmsd,units,String,m-1
+attribute,adg_490_rmsd,units_nonstandard,String,m^-1
+attribute,adg_490_rmsd,wavelength,int,490
+variable,adg_510,,float,"time, latitude, longitude"
+attribute,adg_510,_FillValue,float,9.96921E36
+attribute,adg_510,ancillary_variables,String,adg_510_rmsd adg_510_bias
+attribute,adg_510,colorBarMaximum,double,150.0
+attribute,adg_510,colorBarMinimum,double,0.0
+attribute,adg_510,ioos_category,String,Quality
+attribute,adg_510,long_name,String,Absorption coefficient for dissolved and detrital material at 510 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,adg_510,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,adg_510,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,adg_510,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,adg_510,units,String,m-1
+attribute,adg_510,units_nonstandard,String,m^-1
+attribute,adg_510,wavelength,int,510
+variable,adg_510_bias,,float,"time, latitude, longitude"
+attribute,adg_510_bias,_FillValue,float,9.96921E36
+attribute,adg_510_bias,colorBarMaximum,double,0.1
+attribute,adg_510_bias,colorBarMinimum,double,0.0
+attribute,adg_510_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_bias.dat
+attribute,adg_510_bias,ioos_category,String,Statistics
+attribute,adg_510_bias,long_name,String,Bias of absorption coefficient for dissolved and detrital material at 510 nm.
+attribute,adg_510_bias,ref,String,https://www.uncertweb.org
+attribute,adg_510_bias,rel,String,uncertainty
+attribute,adg_510_bias,units,String,m-1
+attribute,adg_510_bias,units_nonstandard,String,m^-1
+attribute,adg_510_bias,wavelength,int,510
+variable,adg_510_rmsd,,float,"time, latitude, longitude"
+attribute,adg_510_rmsd,_FillValue,float,9.96921E36
+attribute,adg_510_rmsd,colorBarMaximum,double,0.1
+attribute,adg_510_rmsd,colorBarMinimum,double,0.0
+attribute,adg_510_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_rmsd.dat
+attribute,adg_510_rmsd,ioos_category,String,Statistics
+attribute,adg_510_rmsd,long_name,String,Root-mean-square-difference of absorption coefficient for dissolved and detrital material at 510 nm.
+attribute,adg_510_rmsd,ref,String,https://www.uncertweb.org
+attribute,adg_510_rmsd,rel,String,uncertainty
+attribute,adg_510_rmsd,units,String,m-1
+attribute,adg_510_rmsd,units_nonstandard,String,m^-1
+attribute,adg_510_rmsd,wavelength,int,510
+variable,adg_560,,float,"time, latitude, longitude"
+attribute,adg_560,_FillValue,float,9.96921E36
+attribute,adg_560,ancillary_variables,String,adg_560_rmsd adg_560_bias
+attribute,adg_560,colorBarMaximum,double,150.0
+attribute,adg_560,colorBarMinimum,double,0.0
+attribute,adg_560,ioos_category,String,Quality
+attribute,adg_560,long_name,String,Absorption coefficient for dissolved and detrital material at 560 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,adg_560,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,adg_560,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,adg_560,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,adg_560,units,String,m-1
+attribute,adg_560,units_nonstandard,String,m^-1
+attribute,adg_560,wavelength,int,560
+variable,adg_560_bias,,float,"time, latitude, longitude"
+attribute,adg_560_bias,_FillValue,float,9.96921E36
+attribute,adg_560_bias,colorBarMaximum,double,0.1
+attribute,adg_560_bias,colorBarMinimum,double,0.0
+attribute,adg_560_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_bias.dat
+attribute,adg_560_bias,ioos_category,String,Statistics
+attribute,adg_560_bias,long_name,String,Bias of absorption coefficient for dissolved and detrital material at 560 nm.
+attribute,adg_560_bias,ref,String,https://www.uncertweb.org
+attribute,adg_560_bias,rel,String,uncertainty
+attribute,adg_560_bias,units,String,m-1
+attribute,adg_560_bias,units_nonstandard,String,m^-1
+attribute,adg_560_bias,wavelength,int,560
+variable,adg_560_rmsd,,float,"time, latitude, longitude"
+attribute,adg_560_rmsd,_FillValue,float,9.96921E36
+attribute,adg_560_rmsd,colorBarMaximum,double,0.1
+attribute,adg_560_rmsd,colorBarMinimum,double,0.0
+attribute,adg_560_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_rmsd.dat
+attribute,adg_560_rmsd,ioos_category,String,Statistics
+attribute,adg_560_rmsd,long_name,String,Root-mean-square-difference of absorption coefficient for dissolved and detrital material at 560 nm.
+attribute,adg_560_rmsd,ref,String,https://www.uncertweb.org
+attribute,adg_560_rmsd,rel,String,uncertainty
+attribute,adg_560_rmsd,units,String,m-1
+attribute,adg_560_rmsd,units_nonstandard,String,m^-1
+attribute,adg_560_rmsd,wavelength,int,560
+variable,adg_665,,float,"time, latitude, longitude"
+attribute,adg_665,_FillValue,float,9.96921E36
+attribute,adg_665,ancillary_variables,String,adg_665_rmsd adg_665_bias
+attribute,adg_665,colorBarMaximum,double,150.0
+attribute,adg_665,colorBarMinimum,double,0.0
+attribute,adg_665,ioos_category,String,Quality
+attribute,adg_665,long_name,String,Absorption coefficient for dissolved and detrital material at 665 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,adg_665,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,adg_665,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,adg_665,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,adg_665,units,String,m-1
+attribute,adg_665,units_nonstandard,String,m^-1
+attribute,adg_665,wavelength,int,665
+variable,adg_665_bias,,float,"time, latitude, longitude"
+attribute,adg_665_bias,_FillValue,float,9.96921E36
+attribute,adg_665_bias,colorBarMaximum,double,0.1
+attribute,adg_665_bias,colorBarMinimum,double,0.0
+attribute,adg_665_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_bias.dat
+attribute,adg_665_bias,ioos_category,String,Statistics
+attribute,adg_665_bias,long_name,String,Bias of absorption coefficient for dissolved and detrital material at 665 nm.
+attribute,adg_665_bias,ref,String,https://www.uncertweb.org
+attribute,adg_665_bias,rel,String,uncertainty
+attribute,adg_665_bias,units,String,m-1
+attribute,adg_665_bias,units_nonstandard,String,m^-1
+attribute,adg_665_bias,wavelength,int,665
+variable,adg_665_rmsd,,float,"time, latitude, longitude"
+attribute,adg_665_rmsd,_FillValue,float,9.96921E36
+attribute,adg_665_rmsd,colorBarMaximum,double,0.1
+attribute,adg_665_rmsd,colorBarMinimum,double,0.0
+attribute,adg_665_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/adg/cci_iop_adg_rmsd.dat
+attribute,adg_665_rmsd,ioos_category,String,Statistics
+attribute,adg_665_rmsd,long_name,String,Root-mean-square-difference of absorption coefficient for dissolved and detrital material at 665 nm.
+attribute,adg_665_rmsd,ref,String,https://www.uncertweb.org
+attribute,adg_665_rmsd,rel,String,uncertainty
+attribute,adg_665_rmsd,units,String,m-1
+attribute,adg_665_rmsd,units_nonstandard,String,m^-1
+attribute,adg_665_rmsd,wavelength,int,665
+variable,aph_412,,float,"time, latitude, longitude"
+attribute,aph_412,_FillValue,float,9.96921E36
+attribute,aph_412,ancillary_variables,String,aph_412_rmsd aph_412_bias
+attribute,aph_412,colorBarMaximum,double,150.0
+attribute,aph_412,colorBarMinimum,double,0.0
+attribute,aph_412,grid_mapping,String,crs
+attribute,aph_412,ioos_category,String,Quality
+attribute,aph_412,long_name,String,Phytoplankton absorption coefficient at 412 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,aph_412,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,aph_412,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,aph_412,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,aph_412,units,String,m-1
+attribute,aph_412,units_nonstandard,String,m^-1
+attribute,aph_412,wavelength,int,412
+variable,aph_412_bias,,float,"time, latitude, longitude"
+attribute,aph_412_bias,_FillValue,float,9.96921E36
+attribute,aph_412_bias,colorBarMaximum,double,0.1
+attribute,aph_412_bias,colorBarMinimum,double,0.0
+attribute,aph_412_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_bias.dat
+attribute,aph_412_bias,ioos_category,String,Statistics
+attribute,aph_412_bias,long_name,String,Bias of phytoplankton absorption coefficient at 412 nm.
+attribute,aph_412_bias,ref,String,https://www.uncertweb.org
+attribute,aph_412_bias,rel,String,uncertainty
+attribute,aph_412_bias,units,String,m-1
+attribute,aph_412_bias,units_nonstandard,String,m^-1
+attribute,aph_412_bias,wavelength,int,412
+variable,aph_412_rmsd,,float,"time, latitude, longitude"
+attribute,aph_412_rmsd,_FillValue,float,9.96921E36
+attribute,aph_412_rmsd,colorBarMaximum,double,0.1
+attribute,aph_412_rmsd,colorBarMinimum,double,0.0
+attribute,aph_412_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_rmsd.dat
+attribute,aph_412_rmsd,ioos_category,String,Statistics
+attribute,aph_412_rmsd,long_name,String,Root-mean-square-difference of phytoplankton absorption coefficient at 412 nm.
+attribute,aph_412_rmsd,ref,String,https://www.uncertweb.org
+attribute,aph_412_rmsd,rel,String,uncertainty
+attribute,aph_412_rmsd,units,String,m-1
+attribute,aph_412_rmsd,units_nonstandard,String,m^-1
+attribute,aph_412_rmsd,wavelength,int,412
+variable,aph_443,,float,"time, latitude, longitude"
+attribute,aph_443,_FillValue,float,9.96921E36
+attribute,aph_443,ancillary_variables,String,aph_443_rmsd aph_443_bias
+attribute,aph_443,colorBarMaximum,double,150.0
+attribute,aph_443,colorBarMinimum,double,0.0
+attribute,aph_443,grid_mapping,String,crs
+attribute,aph_443,ioos_category,String,Quality
+attribute,aph_443,long_name,String,Phytoplankton absorption coefficient at 443 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,aph_443,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,aph_443,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,aph_443,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,aph_443,units,String,m-1
+attribute,aph_443,units_nonstandard,String,m^-1
+attribute,aph_443,wavelength,int,443
+variable,aph_443_bias,,float,"time, latitude, longitude"
+attribute,aph_443_bias,_FillValue,float,9.96921E36
+attribute,aph_443_bias,colorBarMaximum,double,0.1
+attribute,aph_443_bias,colorBarMinimum,double,0.0
+attribute,aph_443_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_bias.dat
+attribute,aph_443_bias,ioos_category,String,Statistics
+attribute,aph_443_bias,long_name,String,Bias of phytoplankton absorption coefficient at 443 nm.
+attribute,aph_443_bias,ref,String,https://www.uncertweb.org
+attribute,aph_443_bias,rel,String,uncertainty
+attribute,aph_443_bias,units,String,m-1
+attribute,aph_443_bias,units_nonstandard,String,m^-1
+attribute,aph_443_bias,wavelength,int,443
+variable,aph_443_rmsd,,float,"time, latitude, longitude"
+attribute,aph_443_rmsd,_FillValue,float,9.96921E36
+attribute,aph_443_rmsd,colorBarMaximum,double,0.1
+attribute,aph_443_rmsd,colorBarMinimum,double,0.0
+attribute,aph_443_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_rmsd.dat
+attribute,aph_443_rmsd,ioos_category,String,Statistics
+attribute,aph_443_rmsd,long_name,String,Root-mean-square-difference of phytoplankton absorption coefficient at 443 nm.
+attribute,aph_443_rmsd,ref,String,https://www.uncertweb.org
+attribute,aph_443_rmsd,rel,String,uncertainty
+attribute,aph_443_rmsd,units,String,m-1
+attribute,aph_443_rmsd,units_nonstandard,String,m^-1
+attribute,aph_443_rmsd,wavelength,int,443
+variable,aph_490,,float,"time, latitude, longitude"
+attribute,aph_490,_FillValue,float,9.96921E36
+attribute,aph_490,ancillary_variables,String,aph_490_rmsd aph_490_bias
+attribute,aph_490,colorBarMaximum,double,150.0
+attribute,aph_490,colorBarMinimum,double,0.0
+attribute,aph_490,grid_mapping,String,crs
+attribute,aph_490,ioos_category,String,Quality
+attribute,aph_490,long_name,String,Phytoplankton absorption coefficient at 490 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,aph_490,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,aph_490,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,aph_490,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,aph_490,units,String,m-1
+attribute,aph_490,units_nonstandard,String,m^-1
+attribute,aph_490,wavelength,int,490
+variable,aph_490_bias,,float,"time, latitude, longitude"
+attribute,aph_490_bias,_FillValue,float,9.96921E36
+attribute,aph_490_bias,colorBarMaximum,double,0.1
+attribute,aph_490_bias,colorBarMinimum,double,0.0
+attribute,aph_490_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_bias.dat
+attribute,aph_490_bias,ioos_category,String,Statistics
+attribute,aph_490_bias,long_name,String,Bias of phytoplankton absorption coefficient at 490 nm.
+attribute,aph_490_bias,ref,String,https://www.uncertweb.org
+attribute,aph_490_bias,rel,String,uncertainty
+attribute,aph_490_bias,units,String,m-1
+attribute,aph_490_bias,units_nonstandard,String,m^-1
+attribute,aph_490_bias,wavelength,int,490
+variable,aph_490_rmsd,,float,"time, latitude, longitude"
+attribute,aph_490_rmsd,_FillValue,float,9.96921E36
+attribute,aph_490_rmsd,colorBarMaximum,double,0.1
+attribute,aph_490_rmsd,colorBarMinimum,double,0.0
+attribute,aph_490_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_rmsd.dat
+attribute,aph_490_rmsd,ioos_category,String,Statistics
+attribute,aph_490_rmsd,long_name,String,Root-mean-square-difference of phytoplankton absorption coefficient at 490 nm.
+attribute,aph_490_rmsd,ref,String,https://www.uncertweb.org
+attribute,aph_490_rmsd,rel,String,uncertainty
+attribute,aph_490_rmsd,units,String,m-1
+attribute,aph_490_rmsd,units_nonstandard,String,m^-1
+attribute,aph_490_rmsd,wavelength,int,490
+variable,aph_510,,float,"time, latitude, longitude"
+attribute,aph_510,_FillValue,float,9.96921E36
+attribute,aph_510,ancillary_variables,String,aph_510_rmsd aph_510_bias
+attribute,aph_510,colorBarMaximum,double,150.0
+attribute,aph_510,colorBarMinimum,double,0.0
+attribute,aph_510,grid_mapping,String,crs
+attribute,aph_510,ioos_category,String,Quality
+attribute,aph_510,long_name,String,Phytoplankton absorption coefficient at 510 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,aph_510,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,aph_510,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,aph_510,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,aph_510,units,String,m-1
+attribute,aph_510,units_nonstandard,String,m^-1
+attribute,aph_510,wavelength,int,510
+variable,aph_510_bias,,float,"time, latitude, longitude"
+attribute,aph_510_bias,_FillValue,float,9.96921E36
+attribute,aph_510_bias,colorBarMaximum,double,0.1
+attribute,aph_510_bias,colorBarMinimum,double,0.0
+attribute,aph_510_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_bias.dat
+attribute,aph_510_bias,ioos_category,String,Statistics
+attribute,aph_510_bias,long_name,String,Bias of phytoplankton absorption coefficient at 510 nm.
+attribute,aph_510_bias,ref,String,https://www.uncertweb.org
+attribute,aph_510_bias,rel,String,uncertainty
+attribute,aph_510_bias,units,String,m-1
+attribute,aph_510_bias,units_nonstandard,String,m^-1
+attribute,aph_510_bias,wavelength,int,510
+variable,aph_510_rmsd,,float,"time, latitude, longitude"
+attribute,aph_510_rmsd,_FillValue,float,9.96921E36
+attribute,aph_510_rmsd,colorBarMaximum,double,0.1
+attribute,aph_510_rmsd,colorBarMinimum,double,0.0
+attribute,aph_510_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_rmsd.dat
+attribute,aph_510_rmsd,ioos_category,String,Statistics
+attribute,aph_510_rmsd,long_name,String,Root-mean-square-difference of phytoplankton absorption coefficient at 510 nm.
+attribute,aph_510_rmsd,ref,String,https://www.uncertweb.org
+attribute,aph_510_rmsd,rel,String,uncertainty
+attribute,aph_510_rmsd,units,String,m-1
+attribute,aph_510_rmsd,units_nonstandard,String,m^-1
+attribute,aph_510_rmsd,wavelength,int,510
+variable,aph_560,,float,"time, latitude, longitude"
+attribute,aph_560,_FillValue,float,9.96921E36
+attribute,aph_560,ancillary_variables,String,aph_560_rmsd aph_560_bias
+attribute,aph_560,colorBarMaximum,double,150.0
+attribute,aph_560,colorBarMinimum,double,0.0
+attribute,aph_560,grid_mapping,String,crs
+attribute,aph_560,ioos_category,String,Quality
+attribute,aph_560,long_name,String,Phytoplankton absorption coefficient at 560 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,aph_560,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,aph_560,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,aph_560,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,aph_560,units,String,m-1
+attribute,aph_560,units_nonstandard,String,m^-1
+attribute,aph_560,wavelength,int,560
+variable,aph_560_bias,,float,"time, latitude, longitude"
+attribute,aph_560_bias,_FillValue,float,9.96921E36
+attribute,aph_560_bias,colorBarMaximum,double,0.1
+attribute,aph_560_bias,colorBarMinimum,double,0.0
+attribute,aph_560_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_bias.dat
+attribute,aph_560_bias,ioos_category,String,Statistics
+attribute,aph_560_bias,long_name,String,Bias of phytoplankton absorption coefficient at 560 nm.
+attribute,aph_560_bias,ref,String,https://www.uncertweb.org
+attribute,aph_560_bias,rel,String,uncertainty
+attribute,aph_560_bias,units,String,m-1
+attribute,aph_560_bias,units_nonstandard,String,m^-1
+attribute,aph_560_bias,wavelength,int,560
+variable,aph_560_rmsd,,float,"time, latitude, longitude"
+attribute,aph_560_rmsd,_FillValue,float,9.96921E36
+attribute,aph_560_rmsd,colorBarMaximum,double,0.1
+attribute,aph_560_rmsd,colorBarMinimum,double,0.0
+attribute,aph_560_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_rmsd.dat
+attribute,aph_560_rmsd,ioos_category,String,Statistics
+attribute,aph_560_rmsd,long_name,String,Root-mean-square-difference of phytoplankton absorption coefficient at 560 nm.
+attribute,aph_560_rmsd,ref,String,https://www.uncertweb.org
+attribute,aph_560_rmsd,rel,String,uncertainty
+attribute,aph_560_rmsd,units,String,m-1
+attribute,aph_560_rmsd,units_nonstandard,String,m^-1
+attribute,aph_560_rmsd,wavelength,int,560
+variable,aph_665,,float,"time, latitude, longitude"
+attribute,aph_665,_FillValue,float,9.96921E36
+attribute,aph_665,ancillary_variables,String,aph_665_rmsd aph_665_bias
+attribute,aph_665,colorBarMaximum,double,150.0
+attribute,aph_665,colorBarMinimum,double,0.0
+attribute,aph_665,grid_mapping,String,crs
+attribute,aph_665,ioos_category,String,Quality
+attribute,aph_665,long_name,String,Phytoplankton absorption coefficient at 665 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,aph_665,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,aph_665,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0063
+attribute,aph_665,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,aph_665,units,String,m-1
+attribute,aph_665,units_nonstandard,String,m^-1
+attribute,aph_665,wavelength,int,665
+variable,aph_665_bias,,float,"time, latitude, longitude"
+attribute,aph_665_bias,_FillValue,float,9.96921E36
+attribute,aph_665_bias,colorBarMaximum,double,0.1
+attribute,aph_665_bias,colorBarMinimum,double,0.0
+attribute,aph_665_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_bias.dat
+attribute,aph_665_bias,ioos_category,String,Statistics
+attribute,aph_665_bias,long_name,String,Bias of phytoplankton absorption coefficient at 665 nm.
+attribute,aph_665_bias,ref,String,https://www.uncertweb.org
+attribute,aph_665_bias,rel,String,uncertainty
+attribute,aph_665_bias,units,String,m-1
+attribute,aph_665_bias,units_nonstandard,String,m^-1
+attribute,aph_665_bias,wavelength,int,665
+variable,aph_665_rmsd,,float,"time, latitude, longitude"
+attribute,aph_665_rmsd,_FillValue,float,9.96921E36
+attribute,aph_665_rmsd,colorBarMaximum,double,0.1
+attribute,aph_665_rmsd,colorBarMinimum,double,0.0
+attribute,aph_665_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/aph/cci_iop_aph_rmsd.dat
+attribute,aph_665_rmsd,ioos_category,String,Statistics
+attribute,aph_665_rmsd,long_name,String,Root-mean-square-difference of phytoplankton absorption coefficient at 665 nm.
+attribute,aph_665_rmsd,ref,String,https://www.uncertweb.org
+attribute,aph_665_rmsd,rel,String,uncertainty
+attribute,aph_665_rmsd,units,String,m-1
+attribute,aph_665_rmsd,units_nonstandard,String,m^-1
+attribute,aph_665_rmsd,wavelength,int,665
+variable,atot_412,,float,"time, latitude, longitude"
+attribute,atot_412,_FillValue,float,9.96921E36
+attribute,atot_412,colorBarMaximum,double,150.0
+attribute,atot_412,colorBarMinimum,double,0.0
+attribute,atot_412,ioos_category,String,Quality
+attribute,atot_412,long_name,String,Total absorption coefficient at 412 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,atot_412,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,atot_412,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0062
+attribute,atot_412,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,atot_412,units,String,m-1
+attribute,atot_412,units_nonstandard,String,m^-1
+attribute,atot_412,wavelength,int,412
+variable,atot_443,,float,"time, latitude, longitude"
+attribute,atot_443,_FillValue,float,9.96921E36
+attribute,atot_443,colorBarMaximum,double,150.0
+attribute,atot_443,colorBarMinimum,double,0.0
+attribute,atot_443,ioos_category,String,Quality
+attribute,atot_443,long_name,String,Total absorption coefficient at 443 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,atot_443,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,atot_443,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0062
+attribute,atot_443,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,atot_443,units,String,m-1
+attribute,atot_443,units_nonstandard,String,m^-1
+attribute,atot_443,wavelength,int,443
+variable,atot_490,,float,"time, latitude, longitude"
+attribute,atot_490,_FillValue,float,9.96921E36
+attribute,atot_490,colorBarMaximum,double,150.0
+attribute,atot_490,colorBarMinimum,double,0.0
+attribute,atot_490,ioos_category,String,Quality
+attribute,atot_490,long_name,String,Total absorption coefficient at 490 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,atot_490,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,atot_490,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0062
+attribute,atot_490,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,atot_490,units,String,m-1
+attribute,atot_490,units_nonstandard,String,m^-1
+attribute,atot_490,wavelength,int,490
+variable,atot_510,,float,"time, latitude, longitude"
+attribute,atot_510,_FillValue,float,9.96921E36
+attribute,atot_510,colorBarMaximum,double,150.0
+attribute,atot_510,colorBarMinimum,double,0.0
+attribute,atot_510,ioos_category,String,Quality
+attribute,atot_510,long_name,String,Total absorption coefficient at 510 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,atot_510,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,atot_510,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0062
+attribute,atot_510,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,atot_510,units,String,m-1
+attribute,atot_510,units_nonstandard,String,m^-1
+attribute,atot_510,wavelength,int,510
+variable,atot_560,,float,"time, latitude, longitude"
+attribute,atot_560,_FillValue,float,9.96921E36
+attribute,atot_560,colorBarMaximum,double,150.0
+attribute,atot_560,colorBarMinimum,double,0.0
+attribute,atot_560,ioos_category,String,Quality
+attribute,atot_560,long_name,String,Total absorption coefficient at 560 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,atot_560,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,atot_560,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0062
+attribute,atot_560,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,atot_560,units,String,m-1
+attribute,atot_560,units_nonstandard,String,m^-1
+attribute,atot_560,wavelength,int,560
+variable,atot_665,,float,"time, latitude, longitude"
+attribute,atot_665,_FillValue,float,9.96921E36
+attribute,atot_665,colorBarMaximum,double,150.0
+attribute,atot_665,colorBarMinimum,double,0.0
+attribute,atot_665,ioos_category,String,Quality
+attribute,atot_665,long_name,String,Total absorption coefficient at 665 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,atot_665,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,atot_665,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0062
+attribute,atot_665,standard_name,String,volume_absorption_coefficient_of_radiative_flux_in_sea_water
+attribute,atot_665,units,String,m-1
+attribute,atot_665,units_nonstandard,String,m^-1
+attribute,atot_665,wavelength,int,665
+variable,bbp_412,,float,"time, latitude, longitude"
+attribute,bbp_412,_FillValue,float,9.96921E36
+attribute,bbp_412,colorBarMaximum,double,150.0
+attribute,bbp_412,colorBarMinimum,double,0.0
+attribute,bbp_412,ioos_category,String,Quality
+attribute,bbp_412,long_name,String,Particulate backscattering coefficient for dissolved and detrital material at 412 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,bbp_412,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,bbp_412,parameter_vocab_uri,String,https://vocab.nerc.ac.uk/collection/P04/current/
+attribute,bbp_412,standard_name,String,volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water
+attribute,bbp_412,units,String,m-1
+attribute,bbp_412,units_nonstandard,String,m^-1
+attribute,bbp_412,wavelength,int,412
+variable,bbp_443,,float,"time, latitude, longitude"
+attribute,bbp_443,_FillValue,float,9.96921E36
+attribute,bbp_443,colorBarMaximum,double,150.0
+attribute,bbp_443,colorBarMinimum,double,0.0
+attribute,bbp_443,ioos_category,String,Quality
+attribute,bbp_443,long_name,String,Particulate backscattering coefficient for dissolved and detrital material at 443 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,bbp_443,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,bbp_443,parameter_vocab_uri,String,https://vocab.nerc.ac.uk/collection/P04/current/
+attribute,bbp_443,standard_name,String,volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water
+attribute,bbp_443,units,String,m-1
+attribute,bbp_443,units_nonstandard,String,m^-1
+attribute,bbp_443,wavelength,int,443
+variable,bbp_490,,float,"time, latitude, longitude"
+attribute,bbp_490,_FillValue,float,9.96921E36
+attribute,bbp_490,colorBarMaximum,double,150.0
+attribute,bbp_490,colorBarMinimum,double,0.0
+attribute,bbp_490,ioos_category,String,Quality
+attribute,bbp_490,long_name,String,Particulate backscattering coefficient for dissolved and detrital material at 490 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,bbp_490,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,bbp_490,parameter_vocab_uri,String,https://vocab.nerc.ac.uk/collection/P04/current/
+attribute,bbp_490,standard_name,String,volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water
+attribute,bbp_490,units,String,m-1
+attribute,bbp_490,units_nonstandard,String,m^-1
+attribute,bbp_490,wavelength,int,490
+variable,bbp_510,,float,"time, latitude, longitude"
+attribute,bbp_510,_FillValue,float,9.96921E36
+attribute,bbp_510,colorBarMaximum,double,150.0
+attribute,bbp_510,colorBarMinimum,double,0.0
+attribute,bbp_510,ioos_category,String,Quality
+attribute,bbp_510,long_name,String,Particulate backscattering coefficient for dissolved and detrital material at 510 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,bbp_510,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,bbp_510,parameter_vocab_uri,String,https://vocab.nerc.ac.uk/collection/P04/current/
+attribute,bbp_510,standard_name,String,volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water
+attribute,bbp_510,units,String,m-1
+attribute,bbp_510,units_nonstandard,String,m^-1
+attribute,bbp_510,wavelength,int,510
+variable,bbp_560,,float,"time, latitude, longitude"
+attribute,bbp_560,_FillValue,float,9.96921E36
+attribute,bbp_560,colorBarMaximum,double,150.0
+attribute,bbp_560,colorBarMinimum,double,0.0
+attribute,bbp_560,ioos_category,String,Quality
+attribute,bbp_560,long_name,String,Particulate backscattering coefficient for dissolved and detrital material at 560 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,bbp_560,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,bbp_560,parameter_vocab_uri,String,https://vocab.nerc.ac.uk/collection/P04/current/
+attribute,bbp_560,standard_name,String,volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water
+attribute,bbp_560,units,String,m-1
+attribute,bbp_560,units_nonstandard,String,m^-1
+attribute,bbp_560,wavelength,int,560
+variable,bbp_665,,float,"time, latitude, longitude"
+attribute,bbp_665,_FillValue,float,9.96921E36
+attribute,bbp_665,colorBarMaximum,double,150.0
+attribute,bbp_665,colorBarMinimum,double,0.0
+attribute,bbp_665,ioos_category,String,Quality
+attribute,bbp_665,long_name,String,Particulate backscattering coefficient for dissolved and detrital material at 665 nm derived using the QAA model V6 (Lee et al 2014) as parameterised within SeaDAS.
+attribute,bbp_665,paper_ref,String,"Lee, Z., et al. Update of the Quasi-Analytical Algorithm (QAA_v6) [R/OL]. International Ocean Color Group Software Report [2013-04-03]. http://www.ioccg.org/groups/Software-OCA/OAA_5.2014."
+attribute,bbp_665,parameter_vocab_uri,String,https://vocab.nerc.ac.uk/collection/P04/current/
+attribute,bbp_665,standard_name,String,volume_backwards_scattering_coefficient_of_radiative_flux_in_sea_water
+attribute,bbp_665,units,String,m-1
+attribute,bbp_665,units_nonstandard,String,m^-1
+attribute,bbp_665,wavelength,int,665
+variable,chlor_a,,float,"time, latitude, longitude"
+attribute,chlor_a,_FillValue,float,9.96921E36
+attribute,chlor_a,ancillary_variables,String,chlor_a_log10_rmsd chlor_a_log10_bias
+attribute,chlor_a,colorBarMaximum,double,30.0
+attribute,chlor_a,colorBarMinimum,double,0.03
+attribute,chlor_a,colorBarScale,String,Log
+attribute,chlor_a,ioos_category,String,Ocean Color
+attribute,chlor_a,long_name,String,"Chlorophyll-a concentration in seawater (not log-transformed), generated by as a blended combination of OCI, OCI2, OC2 and OCx algorithms, depending on water class memberships"
+attribute,chlor_a,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P011/current/CHLTVOLU
+attribute,chlor_a,standard_name,String,mass_concentration_of_chlorophyll_a_in_sea_water
+attribute,chlor_a,units,String,milligram m-3
+attribute,chlor_a,units_nonstandard,String,mg m^-3
+variable,chlor_a_log10_bias,,float,"time, latitude, longitude"
+attribute,chlor_a_log10_bias,_FillValue,float,9.96921E36
+attribute,chlor_a_log10_bias,colorBarMaximum,double,0.1
+attribute,chlor_a_log10_bias,colorBarMinimum,double,-0.1
+attribute,chlor_a_log10_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/chlor_a/cci_chla_bias.dat
+attribute,chlor_a_log10_bias,ioos_category,String,Statistics
+attribute,chlor_a_log10_bias,long_name,String,Bias of log10-transformed chlorophyll-a concentration in seawater.
+attribute,chlor_a_log10_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,chlor_a_log10_bias,rel,String,uncertainty
+variable,chlor_a_log10_rmsd,,float,"time, latitude, longitude"
+attribute,chlor_a_log10_rmsd,_FillValue,float,9.96921E36
+attribute,chlor_a_log10_rmsd,colorBarMaximum,double,0.002
+attribute,chlor_a_log10_rmsd,colorBarMinimum,double,0.0
+attribute,chlor_a_log10_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/chlor_a/cci_chla_rmsd.dat
+attribute,chlor_a_log10_rmsd,ioos_category,String,Statistics
+attribute,chlor_a_log10_rmsd,long_name,String,Root-mean-square-difference of log10-transformed chlorophyll-a concentration in seawater.
+attribute,chlor_a_log10_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,chlor_a_log10_rmsd,rel,String,uncertainty
+variable,kd_490,,float,"time, latitude, longitude"
+attribute,kd_490,_FillValue,float,9.96921E36
+attribute,kd_490,ancillary_variables,String,kd_490_rmsd kd_490_bias
+attribute,kd_490,colorBarMaximum,double,500.0
+attribute,kd_490,colorBarMinimum,double,-500.0
+attribute,kd_490,ioos_category,String,Optical Properties
+attribute,kd_490,long_name,String,"Downwelling attenuation coefficient at 490nm, derived using Lee 2005 equation and bbw from Zhang 2009 (following the SeaDAS Kd_lee algorithm)"
+attribute,kd_490,parameter_vocab_uri,String,http://vocab.ndg.nerc.ac.uk/term/P071/19/CFSN0064
+attribute,kd_490,standard_name,String,volume_attenuation_coefficient_of_downwelling_radiative_flux_in_sea_water
+attribute,kd_490,units,String,m-1
+attribute,kd_490,units_nonstandard,String,m^-1
+attribute,kd_490,wavelength,int,490
+variable,kd_490_bias,,float,"time, latitude, longitude"
+attribute,kd_490_bias,_FillValue,float,9.96921E36
+attribute,kd_490_bias,colorBarMaximum,double,0.1
+attribute,kd_490_bias,colorBarMinimum,double,0.0
+attribute,kd_490_bias,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/kd/cci_kd_bias.dat
+attribute,kd_490_bias,ioos_category,String,Statistics
+attribute,kd_490_bias,long_name,String,Bias of downwelling attenuation coefficient at 490 nm derived using Lee 2005 equation and bbw from Zhang 2009
+attribute,kd_490_bias,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,kd_490_bias,rel,String,uncertainty
+attribute,kd_490_bias,units,String,m-1
+attribute,kd_490_bias,units_nonstandard,String,m^-1
+attribute,kd_490_bias,wavelength,int,490
+variable,kd_490_rmsd,,float,"time, latitude, longitude"
+attribute,kd_490_rmsd,_FillValue,float,9.96921E36
+attribute,kd_490_rmsd,colorBarMaximum,double,0.1
+attribute,kd_490_rmsd,colorBarMinimum,double,0.0
+attribute,kd_490_rmsd,comment,String,Uncertainty lookups derived from file: /data/datasets/CCI/v6.0-production/stage09b-uncertainty_tables/kd/cci_kd_rmsd.dat
+attribute,kd_490_rmsd,ioos_category,String,Statistics
+attribute,kd_490_rmsd,long_name,String,Root-mean-square-difference of downwelling attenuation coefficient at 490 nm derived using Lee 2005 equation and bbw from Zhang 2009
+attribute,kd_490_rmsd,ref,String,https://esa-oceancolour-cci.org/?q=webfm_send/581
+attribute,kd_490_rmsd,rel,String,uncertainty
+attribute,kd_490_rmsd,units,String,m-1
+attribute,kd_490_rmsd,units_nonstandard,String,m^-1
+attribute,kd_490_rmsd,wavelength,int,490
+variable,water_class1,,float,"time, latitude, longitude"
+attribute,water_class1,_FillValue,float,9.96921E36
+attribute,water_class1,ioos_category,String,Statistics
+attribute,water_class1,long_name,String,Mean of normalised water class 1 membership over the compositing period
+attribute,water_class1,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class1,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class10,,float,"time, latitude, longitude"
+attribute,water_class10,_FillValue,float,9.96921E36
+attribute,water_class10,ioos_category,String,Statistics
+attribute,water_class10,long_name,String,Mean of normalised water class 10 membership over the compositing period
+attribute,water_class10,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class10,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class11,,float,"time, latitude, longitude"
+attribute,water_class11,_FillValue,float,9.96921E36
+attribute,water_class11,ioos_category,String,Statistics
+attribute,water_class11,long_name,String,Mean of normalised water class 11 membership over the compositing period
+attribute,water_class11,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class11,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class12,,float,"time, latitude, longitude"
+attribute,water_class12,_FillValue,float,9.96921E36
+attribute,water_class12,ioos_category,String,Statistics
+attribute,water_class12,long_name,String,Mean of normalised water class 12 membership over the compositing period
+attribute,water_class12,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class12,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class13,,float,"time, latitude, longitude"
+attribute,water_class13,_FillValue,float,9.96921E36
+attribute,water_class13,ioos_category,String,Statistics
+attribute,water_class13,long_name,String,Mean of normalised water class 13 membership over the compositing period
+attribute,water_class13,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class13,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class14,,float,"time, latitude, longitude"
+attribute,water_class14,_FillValue,float,9.96921E36
+attribute,water_class14,ioos_category,String,Statistics
+attribute,water_class14,long_name,String,Mean of normalised water class 14 membership over the compositing period
+attribute,water_class14,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class14,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class2,,float,"time, latitude, longitude"
+attribute,water_class2,_FillValue,float,9.96921E36
+attribute,water_class2,ioos_category,String,Statistics
+attribute,water_class2,long_name,String,Mean of normalised water class 2 membership over the compositing period
+attribute,water_class2,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class2,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class3,,float,"time, latitude, longitude"
+attribute,water_class3,_FillValue,float,9.96921E36
+attribute,water_class3,ioos_category,String,Statistics
+attribute,water_class3,long_name,String,Mean of normalised water class 3 membership over the compositing period
+attribute,water_class3,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class3,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class4,,float,"time, latitude, longitude"
+attribute,water_class4,_FillValue,float,9.96921E36
+attribute,water_class4,ioos_category,String,Statistics
+attribute,water_class4,long_name,String,Mean of normalised water class 4 membership over the compositing period
+attribute,water_class4,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class4,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class5,,float,"time, latitude, longitude"
+attribute,water_class5,_FillValue,float,9.96921E36
+attribute,water_class5,ioos_category,String,Statistics
+attribute,water_class5,long_name,String,Mean of normalised water class 5 membership over the compositing period
+attribute,water_class5,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class5,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class6,,float,"time, latitude, longitude"
+attribute,water_class6,_FillValue,float,9.96921E36
+attribute,water_class6,ioos_category,String,Statistics
+attribute,water_class6,long_name,String,Mean of normalised water class 6 membership over the compositing period
+attribute,water_class6,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class6,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class7,,float,"time, latitude, longitude"
+attribute,water_class7,_FillValue,float,9.96921E36
+attribute,water_class7,ioos_category,String,Statistics
+attribute,water_class7,long_name,String,Mean of normalised water class 7 membership over the compositing period
+attribute,water_class7,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class7,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class8,,float,"time, latitude, longitude"
+attribute,water_class8,_FillValue,float,9.96921E36
+attribute,water_class8,ioos_category,String,Statistics
+attribute,water_class8,long_name,String,Mean of normalised water class 8 membership over the compositing period
+attribute,water_class8,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class8,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,water_class9,,float,"time, latitude, longitude"
+attribute,water_class9,_FillValue,float,9.96921E36
+attribute,water_class9,ioos_category,String,Statistics
+attribute,water_class9,long_name,String,Mean of normalised water class 9 membership over the compositing period
+attribute,water_class9,paper_ref,String,"Thomas Jackson, Shubha Sathyendranath, Frederic Melin, (2017) An improved optical classification scheme for the Ocean Colour Essential Climate Variable and its applications, Remote Sensing of Environment, Available online 5 April 2017, ISSN 0034-4257, http://doi.org/10.1016/j.rse.2017.03.036."
+attribute,water_class9,ref,String,https://dx.doi.org/10.1016/j.rse.2009.07.016
+variable,MERIS_nobs_sum,,float,"time, latitude, longitude"
+attribute,MERIS_nobs_sum,_FillValue,float,0.0
+attribute,MERIS_nobs_sum,colorBarMaximum,double,100.0
+attribute,MERIS_nobs_sum,colorBarMinimum,double,0.0
+attribute,MERIS_nobs_sum,ioos_category,String,Statistics
+attribute,MERIS_nobs_sum,long_name,String,Count of the number of observations from the MERIS sensor contributing to this bin cell
+attribute,MERIS_nobs_sum,number_of_files_composited,int,8
+variable,MODISA_nobs_sum,,float,"time, latitude, longitude"
+attribute,MODISA_nobs_sum,_FillValue,float,0.0
+attribute,MODISA_nobs_sum,colorBarMaximum,double,100.0
+attribute,MODISA_nobs_sum,colorBarMinimum,double,0.0
+attribute,MODISA_nobs_sum,ioos_category,String,Statistics
+attribute,MODISA_nobs_sum,long_name,String,Count of the number of observations from the MODIS (Aqua) sensor contributing to this bin cell
+attribute,MODISA_nobs_sum,number_of_files_composited,int,8
+variable,OLCI_A_nobs_sum,,float,"time, latitude, longitude"
+attribute,OLCI_A_nobs_sum,_FillValue,float,0.0
+attribute,OLCI_A_nobs_sum,colorBarMaximum,double,100.0
+attribute,OLCI_A_nobs_sum,colorBarMinimum,double,0.0
+attribute,OLCI_A_nobs_sum,ioos_category,String,Statistics
+attribute,OLCI_A_nobs_sum,long_name,String,Count of the number of observations from the OLCI (Sentinel-3a) sensor contributing to this bin cell
+attribute,OLCI_A_nobs_sum,number_of_files_composited,int,8
+variable,OLCI_B_nobs_sum,,float,"time, latitude, longitude"
+attribute,OLCI_B_nobs_sum,_FillValue,float,0.0
+attribute,OLCI_B_nobs_sum,colorBarMaximum,double,100.0
+attribute,OLCI_B_nobs_sum,colorBarMinimum,double,0.0
+attribute,OLCI_B_nobs_sum,ioos_category,String,Statistics
+attribute,OLCI_B_nobs_sum,long_name,String,Count of the number of observations from the OLCI (Sentinel-3b) sensor contributing to this bin cell
+attribute,OLCI_B_nobs_sum,number_of_files_composited,int,8
+variable,SeaWiFS_nobs_sum,,float,"time, latitude, longitude"
+attribute,SeaWiFS_nobs_sum,_FillValue,float,0.0
+attribute,SeaWiFS_nobs_sum,colorBarMaximum,double,100.0
+attribute,SeaWiFS_nobs_sum,colorBarMinimum,double,0.0
+attribute,SeaWiFS_nobs_sum,ioos_category,String,Statistics
+attribute,SeaWiFS_nobs_sum,long_name,String,Count of the number of observations from the SeaWiFS (GAC and LAC) sensor contributing to this bin cell
+attribute,SeaWiFS_nobs_sum,number_of_files_composited,int,8
+variable,VIIRS_nobs_sum,,float,"time, latitude, longitude"
+attribute,VIIRS_nobs_sum,_FillValue,float,0.0
+attribute,VIIRS_nobs_sum,colorBarMaximum,double,100.0
+attribute,VIIRS_nobs_sum,colorBarMinimum,double,0.0
+attribute,VIIRS_nobs_sum,ioos_category,String,Statistics
+attribute,VIIRS_nobs_sum,long_name,String,Count of the number of observations from the VIIRS sensor contributing to this bin cell
+attribute,VIIRS_nobs_sum,number_of_files_composited,int,8
+variable,total_nobs_sum,,float,"time, latitude, longitude"
+attribute,total_nobs_sum,_FillValue,float,0.0
+attribute,total_nobs_sum,colorBarMaximum,double,100.0
+attribute,total_nobs_sum,colorBarMinimum,double,0.0
+attribute,total_nobs_sum,ioos_category,String,Statistics
+attribute,total_nobs_sum,long_name,String,Count of the total number of observations contributing to this bin cell
+attribute,total_nobs_sum,number_of_files_composited,int,8

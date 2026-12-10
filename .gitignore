@@ -1,0 +1,17 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.Rprofile
+renv/library/
+renv/staging/
+data/cache/*
+!data/cache/.gitkeep
+data/output/*
+!data/output/.gitkeep
+*.tar.gz
+satjoin.Rcheck/
+*.bak
+*.orig
+*.rej

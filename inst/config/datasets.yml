@@ -1,0 +1,305 @@
+# Dataset registry for satjoin.
+#
+# Each top-level key is a dataset ALIAS (UPPER_CASE_WITH_UNDERSCORES).
+# Naming: SERVER_SATELLITE_QUANTITY_PERIOD, e.g. ERDDAP_MODIS_AQUA_KD490_8D;
+# multi-sensor products use the product name (MUR, OCCCI, CS2SMOS), Copernicus
+# Marine uses COPERN_<region>_...; PERIOD is 1D, 7D, 8D, 1M, ...
+# Scripts select datasets only by alias; IDs, URLs and axis names live here.
+#
+# Required fields:
+#   source      erddap | copernicus | cmr | local | download (whole files
+#               by URL; needs catalog type url_template or listing)
+#   variables   list of variable names that can be requested
+#   dims        dataset axis names: lat + lon (or "y" + "x" for projected grids,
+#               quoted: bare y is read as TRUE by YAML 1.1), time;
+#               depth optional
+#   dataset_id  required for erddap, copernicus, cmr (Copernicus: the
+#               dataset id with version and variant, as in the STAC catalog,
+#               e.g. cmems_obs-si_arc_phy_nrt_l4_P1D_202411)
+#   product     required for copernicus (product id, e.g.
+#               SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024)
+#   url         required for erddap (server base URL ending in /erddap/)
+#   path        required for local (directory with files)
+# Optional fields:
+#   catalog     {type: erddap | copernicus | cmr | obdaac | local, ...};
+#               type defaults to `source`. For erddap, `stamp` says where
+#               the time stamp lies in the period: start (default), center
+#               or day (any time within the first UTC day).
+#               copernicus: time steps from the public STAC catalog, data
+#                 from its ARCO Zarr store (no login needed); `asset`
+#                 (default timeChunked) and `stac_url` may be set.
+#               url_template: file URLs from dates, {strftime} placeholders:
+#                 {type: url_template, templates: [{url: ".../{%Y}/f_{%Y%m%d}.nc",
+#                  from: 2012-07-02, to: 2020-12-31}]}  (to: default today;
+#                 one template may be given as url/from/to directly);
+#                 needs `period`. Days missing on the server get status
+#                 no_file.
+#               listing: as url_template, but `url` is a folder (FTP or HTTP
+#                 index page) whose files matching `pattern` are listed;
+#                 dates from the file names (`date_regex`).
+#               Both accept `months: [1, 2, ...]` to use only these months.
+#   crs, lon_range, period, resolution, default_tolerance, description
+#   renamed_from   [OLD_ALIAS, ...]: former names of this alias; using one
+#                  gives an error that names the new alias
+#   valid_range    [min, max] for all variables, or {variable: [min, max]}
+#                  (after units_convert); values outside are flagged by
+#                  check_match()
+#   units          one unit, or {variable: unit}
+#   xy_units    m (default) or km: units of projected x/y axes in the files;
+#               km axes are converted to metres, so crs and tolerances are
+#               in metres
+#   units_convert  {variable: K_to_C | C_to_K | fraction_to_percent |
+#                  percent_to_fraction}, applied to the extracted values
+#   quality        {variable: {flag: <flag variable>, max: <number>}}; cells
+#                  whose flag is above `max` (or missing) are treated as NA
+#
+# NOTE: dataset IDs below are starting points and must be checked against the
+# provider catalog before use (see PLAN.md, phases 7-10).
+
+ERDDAP_MUR_SST_1D:
+  renamed_from: [MUR_SST]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: jplMURSST41
+  catalog: {type: erddap, stamp: day}   # time stamps 09:00 UTC; check online
+  variables: [analysed_sst]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.01, lon: 0.01, time: 0.5 days}
+  valid_range: [-2, 40]
+  units: degree_C
+  description: MUR SST L4 v4.1, daily, 0.01 degree
+
+ERDDAP_MODIS_AQUA_CHL_8D:
+  renamed_from: [MODIS_CHL]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: erdMH1chla8day_R202SQ   # MODIS Aqua R2022 science quality
+  catalog: {type: erddap, stamp: center}   # stamp at the composite centre
+  variables: [chlor_a]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 8 days
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
+  valid_range: [0, 100]
+  units: mg m-3
+  description: MODIS Aqua chlorophyll-a R2022 SQ, 8-day composite, 4 km, 2002-07 onwards; fixed NASA 8-day periods from 1 January (1-8, 9-16 Jan, ...; the last period of a year is shorter, 27-31 Dec); time stamp of the source at the period centre; points are matched by the whole period, sat_time = period centre; composites missing in 2019-2021 (no_file)
+
+ERDDAP_OCCCI_CHL_8D:
+  renamed_from: [OCCCI_CHL]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: pmlEsaCCI60OceanColor8Day
+  catalog: {type: erddap, stamp: start}   # stamp at the period start (P8D)
+  variables: [chlor_a]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 8 days
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
+  valid_range: [0, 100]
+  units: mg m-3
+  description: ESA OC-CCI v6.0 chlorophyll-a (multi-sensor product by ESA), 8-day composite, 4 km, 1997-09 onwards, no gaps; 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period start; points are matched by the whole period, sat_time = period centre
+
+ERDDAP_MODIS_AQUA_PAR_8D:
+  renamed_from: [MODIS_PAR]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: erdMH1par08day_R2022SQ   # MODIS Aqua R2022 science quality
+  catalog: {type: erddap, stamp: center}   # stamp at the composite centre
+  variables: [par]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 8 days
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
+  valid_range: [0, 80]
+  units: einstein m-2 day-1
+  description: MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022 SQ, 8-day composite, 4 km, 2002-07 to 2023-09 (science quality ends there); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period centre; points are matched by the whole period, sat_time = period centre; no data in polar night; some composites are missing on the server (e.g. 2020-08-08 to 2020-09-01, status no_file)
+
+ERDDAP_MODIS_AQUA_KD490_8D:
+  renamed_from: [MODIS_KD490]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: erdMH1kd4908day_R2022SQ   # MODIS Aqua R2022 science quality
+  catalog: {type: erddap, stamp: center}   # stamp at the composite centre
+  variables: [Kd_490]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 8 days
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
+  valid_range: [0.01, 6.4]
+  units: m-1
+  description: MODIS Aqua diffuse attenuation coefficient at 490 nm (Kd_490, NASA KD2 algorithm), R2022 SQ, 8-day composite, 4 km, 2002-07 onwards; fixed NASA 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period centre; points are matched by the whole period, sat_time = period centre; gaps under clouds and ice
+
+ERDDAP_OCCCI_KD490_8D:
+  renamed_from: [OCCCI_KD490]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: pmlEsaCCI60OceanColor8Day   # same dataset as ERDDAP_OCCCI_CHL_8D
+  catalog: {type: erddap, stamp: start}   # stamp at the period start (P8D)
+  variables: [kd_490]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 8 days
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
+  valid_range: [0.01, 6.4]
+  units: m-1
+  description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_8D), multi-sensor, 8-day composite, 4 km, 1997-09 onwards; 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period start; points are matched by the whole period, sat_time = period centre
+
+ERDDAP_NSIDC_CDR_SIC_1D:
+  renamed_from: [NSIDC_ICE]   # old alias (2026-12-09); gives an error naming this one
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/   # moved from polarwatch; data end 2024-12-31
+  dataset_id: nsidcG02202v4nh1day
+  variables: [cdr_seaice_conc]
+  dims: {"y": ygrid, "x": xgrid, time: time}  # quote "y": YAML 1.1 reads bare y as TRUE
+  crs: EPSG:3411
+  period: 1 day
+  default_tolerance: {"y": 25000, "x": 25000, time: 0.5 days}
+  valid_range: [0, 1]
+  description: NOAA/NSIDC sea ice concentration CDR v4, Northern Hemisphere, daily, 25 km
+
+UB_AMSR_ASI_SIC_1D:
+  renamed_from: [UB_ASI_SIC]   # old alias (2026-12-09); gives an error naming this one
+  source: download
+  catalog:
+    type: url_template
+    templates:   # AMSR-E, then AMSR2; gap 2011-10 to 2012-07 -> no_file
+      - url: https://data.seaice.uni-bremen.de/amsre/asi_daygrid_swath/n6250/netcdf/{%Y}/asi-n6250-{%Y%m%d}-v5.4.nc
+        from: 2002-06-01
+        to: 2011-10-04
+      - url: https://data.seaice.uni-bremen.de/amsr2/asi_daygrid_swath/n6250/netcdf/{%Y}/asi-AMSR2-n6250-{%Y%m%d}-v5.4.nc
+        from: 2012-07-02
+  variables: [z]
+  dims: {"y": "y", "x": x, time: time}
+  crs: EPSG:3411   # file grid_mapping: NSIDC polar stereographic, Hughes 1980
+  period: 1 day
+  default_tolerance: {"y": 3125, "x": 3125, time: 0.5 days}
+  valid_range: [0, 100]
+  units: percent
+  # whole files are cached (~330 MB per year): see clear_cache()
+  description: Uni Bremen ASI sea ice concentration v5.4, Arctic, daily, 6.25 km (AMSR-E/AMSR2), ~330 MB per year
+
+AWI_CS2SMOS_SIT_7D:
+  renamed_from: [AWI_CS2SMOS_SIT]   # old alias (2026-12-09); gives an error naming this one
+  source: download
+  catalog:
+    type: listing
+    url: ftp://ftp.awi.de/sea_ice/product/cryosat2_smos/v206/nh/{%Y}/{%m}/
+    from: 2010-10-01
+    months: [1, 2, 3, 4, 10, 11, 12]   # no ice thickness in summer
+    pattern: "_l4sit\\.nc$"
+  variables: [analysis_sea_ice_thickness, sea_ice_concentration, sea_ice_type]
+  dims: {"y": yc, "x": xc, time: time}
+  # Lambert azimuthal, WGS84, north pole (EPSG:6931). xc/yc are stored in
+  # km; some terra versions convert them to metres, others do not.
+  # xy_units: km makes the package always use metres.
+  crs: EPSG:6931
+  xy_units: km
+  period: 7 days   # windows overlap (one per day): use method closest
+  default_tolerance: {"y": 12500, "x": 12500, time: 3.5 days}
+  units: m
+  description: AWI CryoSat-2/SMOS sea ice thickness v2.06, Arctic, 7-day windows (one file per day, ~1.6 MB; windows overlap, use method closest), 25 km, Oct-Apr; window start and end dates from the file name; sat_time = window centre
+
+# Copernicus Marine (https://data.marine.copernicus.eu/). Read from the
+# ARCO Zarr stores: only the chunks of the requested days and region are
+# downloaded; no login is needed.
+
+COPERN_ARC_SIC_NRT_1D:
+  renamed_from: [COPERN_ARC_SIC_NRT]   # old alias (2026-12-09); gives an error naming this one
+  source: copernicus
+  product: SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024
+  dataset_id: cmems_obs-si_arc_phy_nrt_l4_P1D_202411
+  catalog: {type: copernicus, stamp: start}
+  variables: [sic]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.005, lon: 0.005, time: 0.5 days}
+  valid_range: [0, 100]
+  units: percent
+  description: Copernicus Arctic sea ice concentration L4, near real time (DMI ASIP / OSI SAF), daily, 0.01 degree, 2024-11-11 onwards
+
+COPERN_ARC_SIC_MY_1D:
+  renamed_from: [COPERN_ARC_SIC_MY]   # old alias (2026-12-09); gives an error naming this one
+  source: copernicus
+  product: SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024
+  dataset_id: cmems_obs-si_arc_phy_my_l4_P1D_202411--ext--originalGrid
+  catalog: {type: copernicus, stamp: start}
+  variables: [sic]
+  dims: {"y": yc, "x": xc, time: time}
+  # The store names a grid mapping it does not contain; this is the
+  # projection given by the Copernicus catalog (polar stereographic, 70 N,
+  # Hughes 1980 ellipsoid), which is EPSG:3411 (NSIDC north).
+  crs: "EPSG:3411"
+  period: 1 day
+  default_tolerance: {"y": 500, "x": 500, time: 0.5 days}
+  valid_range: [0, 100]
+  units: percent
+  description: Copernicus Arctic sea ice concentration L4, multi-year reprocessed (DMI ASIP / OSI SAF), daily, 1 km polar stereographic, 2014-10-03 to 2024-10-02
+
+COPERN_ARC_SST_1D:
+  renamed_from: [COPERN_ARC_SST]   # old alias (2026-12-09); gives an error naming this one
+  source: copernicus
+  product: SEAICE_ARC_PHY_CLIMATE_L4_MY_011_016
+  dataset_id: cmems_obs_si_arc_phy_my_L4-DMIOI_P1D-m_202105
+  catalog: {type: copernicus, stamp: start}
+  variables: [analysed_st, sea_ice_fraction]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.025, lon: 0.025, time: 0.5 days}
+  # The store has kelvin and a 0-1 fraction; converted like ERDDAP_MUR_SST_1D and the
+  # sea ice aliases. analysed_st is the ice surface temperature over sea
+  # ice, so it goes far below -2 C.
+  units_convert: {analysed_st: K_to_C, sea_ice_fraction: fraction_to_percent}
+  valid_range: {analysed_st: [-70, 40], sea_ice_fraction: [0, 100]}
+  units: {analysed_st: degree_C, sea_ice_fraction: percent}
+  description: Copernicus/DMI Arctic sea and sea ice surface temperature L4, multi-year reprocessed, daily, 0.05 degree, 58-90 N, 1982 onwards
+
+COPERN_ARC_CHL_1D:
+  renamed_from: [COPERN_ARC_CHL]   # old alias (2026-12-09); gives an error naming this one
+  source: copernicus
+  product: OCEANCOLOUR_ARC_BGC_L3_MY_009_123
+  dataset_id: cmems_obs-oc_arc_bgc-plankton_my_l3-multi-4km_P1D_202611
+  catalog: {type: copernicus, stamp: start}
+  variables: [CHL]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.015, lon: 0.045, time: 0.5 days}
+  valid_range: [0, 100]
+  units: mg m-3
+  description: Copernicus Arctic ocean colour chlorophyll-a L3, multi-year, multi-sensor, daily, 4 km, 66-90 N, 1997-09 onwards (gaps under clouds and ice)
+
+# MODEL, not observations: the TOPAZ-ECOSMO biogeochemical reanalysis of the
+# Arctic. Values everywhere at sea (also under ice and clouds), but
+# computed, not measured. The daily dataset holds the surface level only
+# (elevation -3 m), so the alias has no depth axis; depth profiles exist
+# only in the monthly and yearly datasets of the product. The store has no
+# CRS (lon/lat grid, 0.25 degree); time is in hours since 1950.
+COPERN_ARC_BGC_MODEL_MY_1D:
+  renamed_from: [COPERN_ARC_BGC_MODEL_MY]   # old alias (2026-12-09); gives an error naming this one
+  source: copernicus
+  product: ARCTIC_MULTIYEAR_BGC_002_005
+  dataset_id: cmems_mod_arc_bgc_my_ecosmo_P1D-m_202105
+  catalog: {type: copernicus, stamp: start}
+  variables: [chl, phyc, zooc, nppv, no3, po4, si, o2, kd]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.125, lon: 0.125, time: 0.5 days}
+  # wide ranges: catch sign or scale errors, not unusual values
+  valid_range: {chl: [0, 100], phyc: [0, 100], zooc: [0, 100], nppv: [0, 1000], no3: [0, 100], po4: [0, 10], si: [0, 200], o2: [0, 1000], kd: [0, 10]}
+  units: {chl: mg m-3, phyc: mmol m-3, zooc: mmol m-3, nppv: mg m-3 day-1, no3: mmol m-3, po4: mmol m-3, si: mmol m-3, o2: mmol m-3, kd: m-1}
+  description: MODEL (not observations) - Copernicus Arctic biogeochemistry reanalysis TOPAZ-ECOSMO, surface (3 m), daily, 0.25 degree, 43.5-90 N, 2007-2022; chl chlorophyll-a, phyc/zooc phyto/zooplankton carbon, nppv net primary production, no3/po4/si nutrients, o2 oxygen, kd light attenuation

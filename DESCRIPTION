@@ -1,0 +1,42 @@
+Package: satjoin
+Title: Add Satellite Data to Point Metadata by Dataset Alias
+Version: 0.0.0.9000
+Authors@R:
+    person("Alexey", "Ryabov", role = c("aut", "cre"), email = "alexey.ryabov@uol.de")
+Description: Matches point metadata (date, latitude, longitude, optional
+    depth) to gridded satellite and model products such as sea surface
+    temperature, chlorophyll and sea ice. Datasets are selected by alias
+    from a configuration registry; data are fetched per file or time step,
+    cropped to the needed region, cached, and joined back to the input
+    table together with a match table for quality control.
+License: MIT + file LICENSE
+URL: https://github.com/AlexRyabov/satjoin
+BugReports: https://github.com/AlexRyabov/satjoin/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends:
+    R (>= 4.1.0)
+Imports:
+    cli,
+    dplyr (>= 1.1.0),
+    grDevices,
+    graphics,
+    httr2,
+    jsonlite,
+    readxl,
+    rlang,
+    sf,
+    stats,
+    terra,
+    tibble,
+    tools,
+    utils,
+    yaml
+Suggests:
+    httptest2,
+    ncdf4,
+    testthat (>= 3.0.0),
+    withr,
+    writexl
+Config/testthat/edition: 3
