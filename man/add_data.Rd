@@ -119,6 +119,34 @@ plan <- add_data(meta, alias, ..., dry_run = TRUE)
 }\if{html}{\out{</div>}}
 }
 
+\section{Datasets}{
+
+Aliases in the package registry, named SERVER_SATELLITE_VARIABLE_PERIOD.
+\code{list_datasets()} lists them with their variables and full descriptions;
+\code{get_dataset(alias)} shows all settings of one alias (variables, period,
+time stamp, default tolerance, coverage).\tabular{lll}{
+   Alias \tab Variables \tab Data \cr
+   \code{ERDDAP_MUR_SST_1D} \tab \code{analysed_sst} \tab MUR sea surface temperature L4, daily, 0.01 deg \cr
+   \code{ERDDAP_MODIS_AQUA_CHL_8D} \tab \code{chlor_a} \tab MODIS Aqua chlorophyll-a, 8-day, 4 km, 2002-07 onwards \cr
+   \code{ERDDAP_OCCCI_CHL_8D} \tab \code{chlor_a} \tab ESA OC-CCI chlorophyll-a (multi-sensor), 8-day, 4 km, 1997-09 onwards \cr
+   \code{ERDDAP_MODIS_AQUA_PAR_8D} \tab \code{par} \tab MODIS Aqua PAR at the surface, 8-day, 4 km, 2002-07 to 2023-09 \cr
+   \code{ERDDAP_MODIS_AQUA_KD490_8D} \tab \code{Kd_490} \tab MODIS Aqua Kd(490), NASA KD2, 8-day, 4 km, 2002-07 onwards \cr
+   \code{ERDDAP_OCCCI_KD490_8D} \tab \code{kd_490} \tab OC-CCI Kd(490), Lee algorithm, 8-day, 4 km, 1997-09 onwards \cr
+   \code{ERDDAP_NSIDC_CDR_SIC_1D} \tab \code{cdr_seaice_conc} \tab NOAA/NSIDC sea ice concentration CDR, Arctic, daily, 25 km \cr
+   \code{UB_AMSR_ASI_SIC_1D} \tab \code{z} \tab Uni Bremen ASI sea ice concentration (AMSR-E/AMSR2), Arctic, daily, 6.25 km \cr
+   \code{AWI_CS2SMOS_SIT_7D} \tab \code{analysis_sea_ice_thickness}, ... \tab AWI CryoSat-2/SMOS sea ice thickness, 7-day windows (overlapping, use closest), 25 km, Oct-Apr \cr
+   \code{COPERN_ARC_SIC_NRT_1D} \tab \code{sic} \tab Copernicus Arctic sea ice concentration, near real time, daily, 2024-11 onwards \cr
+   \code{COPERN_ARC_SIC_MY_1D} \tab \code{sic} \tab Copernicus Arctic sea ice concentration, multi-year, daily, 1 km, 2014-10 to 2024-10 \cr
+   \code{COPERN_ARC_SST_1D} \tab \code{analysed_st}, \code{sea_ice_fraction} \tab Copernicus Arctic sea and ice surface temperature (deg C) and ice fraction (\%), daily, 1982 onwards \cr
+   \code{COPERN_ARC_CHL_1D} \tab \code{CHL} \tab Copernicus Arctic chlorophyll-a L3 (multi-sensor), daily, 4 km, 1997-09 onwards \cr
+   \code{COPERN_ARC_BGC_MODEL_MY_1D} \tab \code{chl}, \code{phyc}, \code{nppv}, ... \tab MODEL, not observations: Copernicus Arctic biogeochemistry reanalysis, surface, daily, 0.25 deg, 2007-2022 \cr
+}
+
+
+For composites (8-day, 7-day) the whole period is matched; \code{sat_time} in
+the match table is the period centre.
+}
+
 \examples{
 dir <- system.file("extdata", "modis", package = "satjoin")
 ds <- local_dataset("MODIS_LOCAL", path = dir, variables = "chlor_a")

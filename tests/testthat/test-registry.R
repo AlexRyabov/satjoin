@@ -234,3 +234,12 @@ test_that("the package registry names follow SERVER_..._PERIOD", {
   expect_error(get_dataset("MODIS_CHL", reg),
                "ERDDAP_MODIS_AQUA_CHL_8D")
 })
+
+test_that("help of add_data lists every registry alias", {
+  rd <- testthat::test_path("..", "..", "man", "add_data.Rd")
+  skip_if_not(file.exists(rd), "man/ not available (installed package)")
+  txt <- paste(readLines(rd, warn = FALSE), collapse = "\n")
+  aliases <- list_datasets()$alias
+  missing <- aliases[!vapply(aliases, grepl, logical(1), x = txt, fixed = TRUE)]
+  expect_equal(missing, character(0))
+})

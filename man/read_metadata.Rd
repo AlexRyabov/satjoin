@@ -26,7 +26,7 @@ tibble. Column names are kept as they are; the \code{by} argument of
 (name or number) instead of the first one.
 
 \code{meta <- read_metadata(path, ...)} passes further arguments to
-\code{\link[utils:read.table]{utils::read.csv()}}, \code{\link[utils:read.table]{utils::read.delim()}} or \code{\link[readxl:read_excel]{readxl::read_excel()}},
+\code{\link[utils:read.csv]{utils::read.csv()}}, \code{\link[utils:read.delim]{utils::read.delim()}} or \code{\link[readxl:read_excel]{readxl::read_excel()}},
 e.g. \code{skip = 2} or \code{sep = ";"}.
 }
 \section{Syntax}{

@@ -8,8 +8,21 @@
 \description{
 Matches point metadata (date, latitude, longitude, optional depth) to gridded satellite and model products such as sea surface temperature, chlorophyll and sea ice. Datasets are selected by alias from a configuration registry; data are fetched per file or time step, cropped to the needed region, cached, and joined back to the input table together with a match table for quality control.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/AlexRyabov/satjoin}
+  \item Report bugs at \url{https://github.com/AlexRyabov/satjoin/issues}
+}
+
+}
 \author{
-\strong{Maintainer}: Alex \email{maintainer@example.com}
+\strong{Maintainer}: Alexey Ryabov \email{alexey.ryabov@uol.de}
+
+Authors:
+\itemize{
+  \item Alexey Ryabov \email{alexey.ryabov@uol.de}
+}
 
 }
 \keyword{internal}

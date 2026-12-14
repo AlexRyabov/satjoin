@@ -42,5 +42,7 @@ export(project_points)
 export(read_metadata)
 export(registry_path)
 export(unproject_points)
-importFrom(rlang,"%||%")
-importFrom(rlang,.data)
+importFrom(rlang,
+  "%||%",
+  .data
+)

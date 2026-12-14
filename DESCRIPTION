@@ -14,7 +14,6 @@ URL: https://github.com/AlexRyabov/satjoin
 BugReports: https://github.com/AlexRyabov/satjoin/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.1
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -40,3 +39,4 @@ Suggests:
     withr,
     writexl
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
