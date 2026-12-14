@@ -56,7 +56,8 @@
 #' replaces its columns instead of adding copies.
 #'
 #' @section Datasets:
-#' Aliases in the package registry, named SERVER_SATELLITE_VARIABLE_PERIOD.
+#' Aliases in the package registry, named
+#' SERVER_SATELLITE-OR-PRODUCT_QUANTITY_PERIOD (Copernicus: COPERN_ARC_...).
 #' `list_datasets()` lists them with their variables and full descriptions;
 #' `get_dataset(alias)` shows all settings of one alias (variables, period,
 #' time stamp, default tolerance, coverage).
