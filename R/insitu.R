@@ -26,7 +26,9 @@
 #' levels of that profile are used as described under *Depth*. If all times
 #' of `meta` are dates without a time of day (00:00 UTC), each sample stands
 #' for its whole day: the time distance is measured to that day (0 within
-#' it), so the window is symmetric. Rows of `meta` keep their order; rows
+#' it), so the window is symmetric. This is decided for the whole time
+#' column: if any row has a time of day, all rows use their exact times.
+#' Rows of `meta` keep their order; rows
 #' without a profile get `NA`.
 #'
 #' `meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)`
