@@ -158,6 +158,10 @@ check_match <- function(x, alias = NULL, max_dist_km = NULL,
     flag(abs(used$dlon) > lim_lon | abs(used$dlat) > lim_lat,
          "outside_space_window")
   }
+  # add_insitu(): window in km (great-circle distance to the profile).
+  if (!is.null(info$tolerance$km)) {
+    flag(used$dist_km > info$tolerance$km + 1e-6, "outside_space_window")
+  }
   if (!is.null(info$valid_range)) {
     lo <- hi <- rep(NA_real_, nrow(used))
     for (v in unique(used$var)) {

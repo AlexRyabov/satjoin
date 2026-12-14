@@ -187,29 +187,7 @@ add_data <- function(meta, alias, vars = NULL,
   ex <- extract_values(plan, u$points, ds, vars, quality)
   v <- ex$values
   new_cols <- unlist(cols, use.names = FALSE)
-  # A column made for another dataset is not silently taken over (e.g.
-  # names = "{var}" for two SST datasets).
-  for (other in setdiff(base::names(all_matches), al)) {
-    taken <- intersect(new_cols, intersect(
-      attr(all_matches[[other]], "dd_info")$all_columns, base::names(meta)
-    ))
-    if (length(taken) > 0) {
-      cli::cli_abort(c(
-        "Column {.field {taken}} holds data of {.val {other}}.",
-        "i" = "Use a {.arg names} template with {.code {{alias}}}, e.g. \\
-               {.code names = \"{{alias}}_{{var}}\"}."
-      ))
-    }
-  }
-  # Columns of an earlier call with the same alias are removed, so stale
-  # statistics of another method do not stay behind.
-  prev <- all_matches[[al]]
-  old_cols <- intersect(attr(prev, "dd_info")$all_columns, base::names(meta))
-  replaced <- intersect(union(new_cols, old_cols), base::names(meta))
-  if (length(replaced) > 0) {
-    cli::cli_inform("Replacing existing column{?s} {.field {replaced}}.")
-  }
-  meta[setdiff(old_cols, new_cols)] <- NULL
+  meta <- prepare_columns(meta, all_matches, al, new_cols)
   for (var in vars) {
     vv <- v[v$var == var, , drop = FALSE]
     k <- match(u$point_id, vv$point_id)
@@ -236,6 +214,34 @@ add_data <- function(meta, alias, vars = NULL,
   all_matches[[al]] <- match
   attr(meta, "dd_match") <- all_matches
   if (return == "both") list(data = meta, match = match) else meta
+}
+
+# Make room for the new columns of `alias`: a column made for another
+# alias is not silently taken over (e.g. names = "{var}" for two SST
+# datasets), and the columns of an earlier call with the same alias are
+# removed, so stale statistics of another method do not stay behind.
+prepare_columns <- function(meta, all_matches, alias, new_cols,
+                            call = rlang::caller_env()) {
+  for (other in setdiff(base::names(all_matches), alias)) {
+    taken <- intersect(new_cols, intersect(
+      attr(all_matches[[other]], "dd_info")$all_columns, base::names(meta)
+    ))
+    if (length(taken) > 0) {
+      cli::cli_abort(c(
+        "Column {.field {taken}} holds data of {.val {other}}.",
+        "i" = "Use a {.arg names} template with {.code {{alias}}}, e.g. \\
+               {.code names = \"{{alias}}_{{var}}\"}."
+      ), call = call)
+    }
+  }
+  prev <- all_matches[[alias]]
+  old_cols <- intersect(attr(prev, "dd_info")$all_columns, base::names(meta))
+  replaced <- intersect(union(new_cols, old_cols), base::names(meta))
+  if (length(replaced) > 0) {
+    cli::cli_inform("Replacing existing column{?s} {.field {replaced}}.")
+  }
+  meta[setdiff(old_cols, new_cols)] <- NULL
+  meta
 }
 
 # Copy of the key columns of meta (those named in `by`), kept with the
