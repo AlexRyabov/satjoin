@@ -22,7 +22,7 @@ test_that("registry ERDDAP aliases: catalog, values in valid_range", {
     stamp <- as.POSIXct(cat$file_id, format = "%Y-%m-%dT%H:%M:%OSZ",
                         tz = "UTC")
     expect_true(all(stamp >= cat$time_start & stamp < cat$time_end))
-    out <- add_data(meta, alias, tolerance = list(lat = 0.1, lon = 0.3),
+    out <- add_remote(meta, alias, tolerance = list(lat = 0.1, lon = 0.3),
                     method = "mean")
     chk <- check_match(out)
     expect_false(any(chk$problems$problem %in%
@@ -39,7 +39,7 @@ test_that("closest values agree with ERDDAP's own nearest-node values", {
                    "ERDDAP_MODIS_AQUA_KD490_8D", "ERDDAP_OCCCI_KD490_8D")) {
     ds <- get_dataset(alias)
     var <- ds$variables[1]
-    res <- add_data(meta, alias, tolerance = list(lat = 0, lon = 0,
+    res <- add_remote(meta, alias, tolerance = list(lat = 0, lon = 0,
                                                   time = 0),
                     return = "both")
     m <- res$match
@@ -60,7 +60,7 @@ test_that("ERDDAP_NSIDC_CDR_SIC_1D (projected ERDDAP grid) agrees with ERDDAP's 
                      lon = c(-6, -2.5, 4, 11),
                      date = c("2020-03-10", "2020-03-10", "2020-07-10",
                               "2020-07-10"))
-  res <- add_data(meta, ds, tolerance = list(x = 0, y = 0, time = 0),
+  res <- add_remote(meta, ds, tolerance = list(x = 0, y = 0, time = 0),
                   return = "both")
   m <- res$match
   expect_true(all(m$status %in% c("ok", "all_na")))
@@ -80,7 +80,7 @@ test_that("UB_AMSR_ASI_SIC_1D: download, both satellites, gap, file CRS", {
   ds <- get_dataset("UB_AMSR_ASI_SIC_1D")
   meta <- data.frame(lat = c(79.5, 80.6, 79.5), lon = c(-6, 4, -6),
                      date = c("2011-03-10", "2020-03-10", "2012-01-15"))
-  res <- add_data(meta, ds, tolerance = list(x = 0, y = 0, time = 0),
+  res <- add_remote(meta, ds, tolerance = list(x = 0, y = 0, time = 0),
                   return = "both")
   m <- res$match
   expect_equal(m$status[m$row_id == 3], "no_file")  # AMSR-E/AMSR2 gap

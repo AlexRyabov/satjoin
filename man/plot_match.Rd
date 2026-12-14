@@ -7,7 +7,7 @@
 plot_match(x, alias = NULL)
 }
 \arguments{
-\item{x}{A match table from \code{\link[=get_match]{get_match()}} or \code{add_data(return = "both")$match}, or the result of \code{\link[=add_data]{add_data()}}.}
+\item{x}{A match table from \code{\link[=get_match]{get_match()}} or \code{add_remote(return = "both")$match}, or the result of \code{\link[=add_remote]{add_remote()}}.}
 
 \item{alias}{Dataset alias, when \code{x} holds several.}
 }
@@ -36,7 +36,7 @@ dir <- system.file("extdata", "modis", package = "satjoin")
 ds <- local_dataset("MODIS_LOCAL", path = dir, variables = "chlor_a")
 meta <- data.frame(lat = c(79, 79.5, 80), lon = c(-2, 0, 4),
                    date = c("2011-07-15", "2011-08-03", "2011-07-20"))
-meta <- add_data(meta, ds, tolerance = list(lat = 0.2, lon = 0.5),
+meta <- add_remote(meta, ds, tolerance = list(lat = 0.2, lon = 0.5),
                  method = "mean")
 plot_match(meta)
 }

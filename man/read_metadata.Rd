@@ -20,7 +20,7 @@ A tibble with the file's columns.
 \code{meta <- read_metadata(path)} reads a table of samples or stations from a
 CSV, TSV/TXT (tab separated), Excel (\code{.xlsx}, \code{.xls}) or RDS file into a
 tibble. Column names are kept as they are; the \code{by} argument of
-\code{add_data()} says which columns hold latitude, longitude, time and depth.
+\code{add_remote()} says which columns hold latitude, longitude, time and depth.
 
 \code{meta <- read_metadata(path, sheet = sheet)} reads the given Excel sheet
 (name or number) instead of the first one.

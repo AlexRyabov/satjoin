@@ -103,14 +103,14 @@ test_that("griddap subset URLs: order, descending axes, widening, clamping", {
                                     lat_max = 80), "chl"), "not in ERDDAP")
 })
 
-test_that("add_data with ERDDAP: values, file cache, fetch errors", {
+test_that("add_remote with ERDDAP: values, file cache, fetch errors", {
   withr::local_options(satjoin.cache = withr::local_tempdir())
   nc <- make_test_grid(withr::local_tempdir(), "2020-07-01")
   log <- local_fake_erddap(nc, times8)
   ds <- erddap_test_ds()
   meta <- data.frame(lat = c(79.25, 80.25), lon = c(2.25, -3.75),
                      date = c("2020-07-03", "2020-07-05"))
-  out <- add_data(meta, ds, return = "both")
+  out <- add_remote(meta, ds, return = "both")
   d0 <- day_number("2020-07-01")
   expect_equal(out$data$ERD_TEST_sst,
                grid_fun(meta$lat, meta$lon, d0), tolerance = 1e-6)
@@ -118,7 +118,7 @@ test_that("add_data with ERDDAP: values, file cache, fetch errors", {
   n_nc <- sum(grepl("\\.nc\\?", log$urls))
   expect_equal(n_nc, 1)
   # Second run: the subset comes from the cache.
-  add_data(meta, ds)
+  add_remote(meta, ds)
   expect_equal(sum(grepl("\\.nc\\?", log$urls)), n_nc)
   expect_length(list.files(file.path(getOption("satjoin.cache"),
                                      "ERD_TEST", "files")), 1)
@@ -130,7 +130,7 @@ test_that("ERDDAP server errors become fetch_error with the reason", {
   nc <- make_test_grid(withr::local_tempdir(), "2020-07-01")
   local_fake_erddap(nc, times8, fail_nc = TRUE)
   meta <- data.frame(lat = 79.25, lon = 2.25, date = "2020-07-03")
-  expect_warning(out <- add_data(meta, erddap_test_ds(), return = "both"),
+  expect_warning(out <- add_remote(meta, erddap_test_ds(), return = "both"),
                  "Could not read")
   expect_equal(out$match$status, "fetch_error")
   expect_match(out$match$note, "HTTP 500")
@@ -162,7 +162,7 @@ test_that("clear_cache removes downloads and catalog of one alias", {
   nc <- make_test_grid(withr::local_tempdir(), "2020-07-01")
   local_fake_erddap(nc, times8)
   meta <- data.frame(lat = 79.25, lon = 2.25, date = "2020-07-03")
-  add_data(meta, erddap_test_ds())
+  add_remote(meta, erddap_test_ds())
   dir <- file.path(root, "ERD_TEST")
   expect_length(list.files(file.path(dir, "files")), 1)
   expect_message(removed <- clear_cache("ERD_TEST", "files"), "Deleted 1")

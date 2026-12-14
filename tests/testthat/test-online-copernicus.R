@@ -42,7 +42,7 @@ test_that("Copernicus aliases: daily catalog, values = direct Zarr read", {
     expect_equal(nrow(cat), 1, label = case$alias)
     expect_equal(format(cat$time_start, "%Y-%m-%d"), case$date)
     meta <- cbind(pts, date = case$date)
-    out <- add_data(meta, case$alias, tolerance = list(time = 0),
+    out <- add_remote(meta, case$alias, tolerance = list(time = 0),
                     method = "closest", return = "both")
     var <- ds$variables[1]
     got <- out$data[[paste0(case$alias, "_", var)]]
@@ -66,7 +66,7 @@ test_that("Copernicus SST is in degree C, ice fraction in percent", {
   withr::local_options(satjoin.cache = withr::local_tempdir())
   meta <- data.frame(lat = c(78.5, 79.0), lon = c(8.0, 2.0),
                      date = c("2020-07-07", "2020-07-07"))
-  out <- add_data(meta, "COPERN_ARC_SST_1D")
+  out <- add_remote(meta, "COPERN_ARC_SST_1D")
   expect_true(all(out$COPERN_ARC_SST_analysed_st > -8 &
                     out$COPERN_ARC_SST_analysed_st < 12))
   expect_true(all(out$COPERN_ARC_SST_sea_ice_fraction >= 0 &

@@ -42,9 +42,9 @@ options(satjoin.cache = "C:/data/satjoin_cache")   # an existing local folder!!
 meta <- read_metadata("samples_fram.xlsx")              # your data, which should include date, Latitude, Longitude 
 
 meta <- meta |>
-  add_data("UB_AMSR_ASI_SIC_1D",              # sea ice concentration
+  add_remote("UB_AMSR_ASI_SIC_1D",              # sea ice concentration
            by = c(lat = "Latitude", lon = "Longitude", time = "date")) |>
-  add_data("ERDDAP_OCCCI_CHL_8D",                  # chlorophyll-a
+  add_remote("ERDDAP_OCCCI_CHL_8D",                  # chlorophyll-a
            by = c(lat = "Latitude", lon = "Longitude", time = "date"),
            tolerance = list(lat = 0.1, lon = 0.3, time = "4 days"),
            method = "mean")
@@ -54,7 +54,11 @@ Each call returns the input table with the same rows in the same order and new
 columns named `{alias}_{variable}` (change them with `names = ...`). Points
 without data get `NA`, not an error.
 
-Main arguments of `add_data()`:
+`add_remote()` was called `add_data()` before 2026-12-14; the old name now
+stops with an error. To add values from another table (in-situ samples, CTD
+profiles) instead of satellite data, use `add_insitu()` (see `?add_insitu`).
+
+Main arguments of `add_remote()`:
 
 - `by`: which columns of your table hold latitude, longitude, time and depth.
 - `tolerance`: half-width of the search window on each axis (degrees, days

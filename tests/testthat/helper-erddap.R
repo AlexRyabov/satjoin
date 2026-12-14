@@ -62,7 +62,7 @@ erddap_test_ds <- function(...) {
 }
 
 # Reference value from the same server: griddap .csv for one point, where
-# ERDDAP itself picks the nearest grid node. Compared with add_data(closest,
+# ERDDAP itself picks the nearest grid node. Compared with add_remote(closest,
 # tolerance 0) this checks latitude orientation in the .nc read by terra,
 # longitude convention and time stamps.
 erddap_point_value <- function(ds, var, stamp, lat, lon) {

@@ -25,16 +25,16 @@ meta <- data.frame(
 by <- c(lat = "Latitude", lon = "Longitude", time = "date")
 
 # Optional: see which time steps would be downloaded, without downloading.
-# plan <- add_data(meta, "UB_AMSR_ASI_SIC_1D", by = by, dry_run = TRUE)
+# plan <- add_remote(meta, "UB_AMSR_ASI_SIC_1D", by = by, dry_run = TRUE)
 
 meta <- meta |>
   # Sea ice concentration Uni Bremen ASI sea ice concentration v5.4, Arctic, daily, 6.25 km (AMSR-E/AMSR2),
   # nearest cell and day.
-  add_data("UB_AMSR_ASI_SIC_1D", by = by,
+  add_remote("UB_AMSR_ASI_SIC_1D", by = by,
            names = "ice_conc") |>
   # Chlorophyll-a (ESA OC-CCI, 8-day, 4 km), mean over +-0.1 deg lat,
   # +-0.3 deg lon and +-4 days around each station.
-  add_data("ERDDAP_OCCCI_CHL_8D", by = by,
+  add_remote("ERDDAP_OCCCI_CHL_8D", by = by,
            tolerance = list(lat = 0.1, lon = 0.3, time = "4 days"),
            method = "mean", stats = TRUE, names = "chl")
 

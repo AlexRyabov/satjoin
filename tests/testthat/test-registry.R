@@ -206,7 +206,7 @@ test_that("a renamed alias gives an error naming the new alias", {
   expect_s3_class(get_dataset("SST_TEST", reg), "dd_dataset")
   expect_error(get_dataset("OLD_SST", reg), "renamed to.*SST_TEST")
   expect_error(get_dataset("OTHER", reg), "Unknown dataset alias")
-  expect_error(add_data(data.frame(lat = 79, lon = 2, date = "2020-07-10"),
+  expect_error(add_remote(data.frame(lat = 79, lon = 2, date = "2020-07-10"),
                         "OLD_SST", registry = reg), "renamed to")
 })
 
@@ -235,8 +235,8 @@ test_that("the package registry names follow SERVER_..._PERIOD", {
                "ERDDAP_MODIS_AQUA_CHL_8D")
 })
 
-test_that("help of add_data lists every registry alias", {
-  rd <- testthat::test_path("..", "..", "man", "add_data.Rd")
+test_that("help of add_remote lists every registry alias", {
+  rd <- testthat::test_path("..", "..", "man", "add_remote.Rd")
   skip_if_not(file.exists(rd), "man/ not available (installed package)")
   txt <- paste(readLines(rd, warn = FALSE), collapse = "\n")
   aliases <- list_datasets()$alias

@@ -32,7 +32,7 @@ with_recorded <- function(name, code) {
   httptest2::with_mock_dir(dir, code)
 }
 
-# add_data(closest, tolerance 0) against ERDDAP's own nearest-node value
+# add_remote(closest, tolerance 0) against ERDDAP's own nearest-node value
 # (griddap .csv for one point), both from the same recording.
 check_nearest <- function(alias, meta, projected = FALSE) {
   withr::local_options(satjoin.cache = withr::local_tempdir(),
@@ -40,7 +40,7 @@ check_nearest <- function(alias, meta, projected = FALSE) {
   ds <- get_dataset(alias)
   tol <- if (projected) list(x = 0, y = 0, time = 0) else
     list(lat = 0, lon = 0, time = 0)
-  res <- add_data(meta, alias, tolerance = tol, return = "both")
+  res <- add_remote(meta, alias, tolerance = tol, return = "both")
   m <- res$match
   expect_true(any(m$status == "ok"))
   for (i in which(m$status == "ok")) {

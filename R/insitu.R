@@ -33,7 +33,7 @@
 #'
 #' `meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)`
 #' adds only the columns `vars` of `data`. `by` names the columns of
-#' `meta` (as in [add_data()]: `lat`, `lon`, `time`, and `depth` or
+#' `meta` (as in [add_remote()]: `lat`, `lon`, `time`, and `depth` or
 #' `depth_min`/`depth_max`); `by_data` names the columns of `data`: `lat`,
 #' `lon`, `time`, optional `depth` and optional `profile` (a cast or
 #' station id that groups the rows of one profile). By default `by_data`
@@ -44,7 +44,7 @@
 #' `list(km = 10, time = "1 day", depth = 5)`, and averages the levels in
 #' the depth window (`"median"` is also available). Missing entries keep
 #' their defaults (`km = 10`, `time = "1 day"`, `depth = 0`). Unlike
-#' [add_data()], the spatial window is in km, not in degrees.
+#' [add_remote()], the spatial window is in km, not in degrees.
 #'
 #' `meta <- add_insitu(meta, data, alias, ..., stats = TRUE)` also adds
 #' `_n` (number of levels used), `_dist_km` and `_dt_days` (distance to the
@@ -102,7 +102,7 @@
 #' @return `meta` with the new columns and the match table attached (see
 #'   [get_match()]); with `return = "both"` `list(data = meta, match =
 #'   match)`.
-#' @seealso [add_data()] for satellite and model data.
+#' @seealso [add_remote()] for satellite and model data.
 #' @export
 #' @examples
 #' # Two CTD casts, values = depth + 10 * cast.

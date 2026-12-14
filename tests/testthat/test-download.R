@@ -135,7 +135,7 @@ test_that("files are downloaded once, cropped and matched by projection", {
   ds <- ice_ds()
   meta <- data.frame(lat = c(79, 78.5, 80), lon = c(0, -5, 6),
                      date = c("2011-10-01", "2012-07-03", "2012-07-03"))
-  out <- add_data(meta, ds, return = "both")
+  out <- add_remote(meta, ds, return = "both")
   xy <- project_points(meta$lon, meta$lat, "EPSG:3413")
   cx <- ice_x[vapply(xy$x, function(v) which.min(abs(ice_x - v)),
                      integer(1))]
@@ -148,7 +148,7 @@ test_that("files are downloaded once, cropped and matched by projection", {
   expect_setequal(cached, c("ice-20111001.nc", "ice-20120703.nc"))
   # Second run: files come from the cache.
   n <- length(log$urls)
-  add_data(meta, ds)
+  add_remote(meta, ds)
   expect_equal(length(log$urls), n)
 })
 
@@ -161,13 +161,13 @@ test_that("a file missing on the server is no_file; fallback uses the next", {
   meta <- data.frame(lat = 79, lon = 0, date = "2012-07-05")
   tol <- list(x = 12500, y = 12500, time = "1 day")
   # The only planned file is missing: a warning about the URL template.
-  expect_warning(out <- add_data(meta, ds, tolerance = tol,
+  expect_warning(out <- add_remote(meta, ds, tolerance = tol,
                                  return = "both"), "URL template")
   expect_true(is.na(out$data$ICE_TEST_z))
   expect_equal(get_match(out$data)$status[1], "no_file")
   expect_match(get_match(out$data)$note[1], "not found")
   expect_message(
-    fb <- add_data(meta, ds, tolerance = tol, fallback = TRUE,
+    fb <- add_remote(meta, ds, tolerance = tol, fallback = TRUE,
                    return = "both"),
     "2 of 3 files not found"
   )
@@ -179,7 +179,7 @@ test_that("a file missing on the server is no_file; fallback uses the next", {
     httr2::response(503, body = charToRaw("busy"))
   })
   withr::local_options(satjoin.tries = 1)
-  expect_warning(err <- add_data(meta, ds, tolerance = tol,
+  expect_warning(err <- add_remote(meta, ds, tolerance = tol,
                                  return = "both"), "fetch_error")
   expect_equal(unique(err$match$status), "fetch_error")
 })

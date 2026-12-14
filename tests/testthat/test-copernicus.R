@@ -80,7 +80,7 @@ test_that("fetch_grid reads one day and window from the Zarr store, cached", {
   expect_equal(terra::values(g2$pieces[[1]]), terra::values(r))
 })
 
-test_that("add_data matches points against the Zarr store", {
+test_that("add_remote matches points against the Zarr store", {
   skip_if_not(any(terra::gdal(drivers = TRUE)$name == "Zarr"),
               "GDAL without the Zarr driver")
   withr::local_options(satjoin.cache = withr::local_tempdir())
@@ -89,7 +89,7 @@ test_that("add_data matches points against the Zarr store", {
   ds <- copernicus_test_ds()
   meta <- data.frame(lat = c(79, 80.5, 79), lon = c(0, -5, 0),
                      date = c("2020-07-01", "2020-07-03", "2021-01-01"))
-  out <- suppressWarnings(add_data(meta, ds, return = "both"))
+  out <- suppressWarnings(add_remote(meta, ds, return = "both"))
   expect_equal(out$data$COPERN_TEST_CHL[1:2], c(7900, 10045))
   expect_true(is.na(out$data$COPERN_TEST_CHL[3]))
   expect_equal(out$match$status[1:2], c("ok", "ok"))
@@ -205,7 +205,7 @@ test_that("a store with a depth axis gives one layer per depth level", {
   meta <- data.frame(lat = c(79, 79, 79), lon = c(0, 0, 0),
                      date = c("2020-07-02", "2020-07-02", "2020-07-01"),
                      depth = c(NA, 12, 45))
-  out <- add_data(meta, ds, tolerance = list(depth = 5),
+  out <- add_remote(meta, ds, tolerance = list(depth = 5),
                   by = c(lat = "lat", lon = "lon", time = "date",
                          depth = "depth"))
   expect_equal(out$COPERN_TEST_chl, c(8900, 18900, 27900))
@@ -238,7 +238,7 @@ test_that("an elevation axis (negative down) becomes positive depth", {
   v <- unlist(terra::extract(g$pieces[[1]], cbind(0, 79))[1, ])
   expect_equal(unname(v), c(28900, 18900, 8900))
   meta <- data.frame(lat = 79, lon = 0, date = "2020-07-02")
-  expect_equal(add_data(meta, ds)$COPERN_TEST_chl, 28900)
+  expect_equal(add_remote(meta, ds)$COPERN_TEST_chl, 28900)
 })
 
 test_that("cf_time converts CF time units", {

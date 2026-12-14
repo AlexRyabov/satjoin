@@ -1,6 +1,6 @@
 # Quality control of the match between metadata and satellite data.
 
-#' Get the match table of add_data()
+#' Get the match table of add_remote()
 #'
 #' @section Syntax:
 #' ```
@@ -9,28 +9,28 @@
 #' ```
 #'
 #' @description
-#' `m <- get_match(meta)` returns the match table that [add_data()]
+#' `m <- get_match(meta)` returns the match table that [add_remote()]
 #' attached to `meta`; if several datasets were added, their tables are
 #' bound together (one `alias` column tells them apart).
 #'
 #' `m <- get_match(meta, alias)` returns the table of one dataset.
 #'
 #' The table is kept as an attribute. Its `row_id` are the rows of `meta`
-#' when [add_data()] was called: if `meta` was filtered, reordered or its
+#' when [add_remote()] was called: if `meta` was filtered, reordered or its
 #' coordinate columns edited since, `get_match()` warns that the table is
 #' stale. Some operations (e.g. `rbind()`) drop the attribute; use
-#' `add_data(..., return = "both")` to keep the table separately.
+#' `add_remote(..., return = "both")` to keep the table separately.
 #'
-#' @param meta The result of [add_data()].
+#' @param meta The result of [add_remote()].
 #' @param alias Dataset alias (a string).
-#' @return A tibble, see [add_data()].
+#' @return A tibble, see [add_remote()].
 #' @export
 #' @examples
 #' dir <- system.file("extdata", "modis", package = "satjoin")
 #' ds <- local_dataset("MODIS_LOCAL", path = dir, variables = "chlor_a")
 #' meta <- data.frame(lat = c(79, 79.5), lon = c(-2, 0),
 #'                    date = c("2011-07-15", "2011-08-03"))
-#' meta <- add_data(meta, ds)
+#' meta <- add_remote(meta, ds)
 #' m <- get_match(meta, "MODIS_LOCAL")
 #' m[, c("row_id", "file_id", "sat_lat", "sat_lon", "dist_km", "status")]
 get_match <- function(meta, alias = NULL) {
@@ -38,8 +38,8 @@ get_match <- function(meta, alias = NULL) {
   if (is.null(all) || length(all) == 0) {
     cli::cli_abort(c(
       "{.arg meta} has no match table.",
-      "i" = "It is attached by {.fn add_data}; some data frame operations \\
-             drop it. Use {.code add_data(..., return = \"both\")} to keep \\
+      "i" = "It is attached by {.fn add_remote}; some data frame operations \\
+             drop it. Use {.code add_remote(..., return = \"both\")} to keep \\
              it separately."
     ))
   }
@@ -56,11 +56,11 @@ get_match <- function(meta, alias = NULL) {
   }, logical(1))]
   if (length(stale) > 0) {
     cli::cli_warn(c(
-      "{.arg meta} changed since {.fn add_data} for {.val {stale}}: the \\
+      "{.arg meta} changed since {.fn add_remote} for {.val {stale}}: the \\
        match table is stale.",
       "i" = "Its {.field row_id} refers to the rows at the time of \\
-             {.fn add_data} (rows were filtered, reordered or edited \\
-             since). Call {.fn add_data} again, or keep the table with \\
+             {.fn add_remote} (rows were filtered, reordered or edited \\
+             since). Call {.fn add_remote} again, or keep the table with \\
              {.code return = \"both\"}."
     ))
   }
@@ -78,7 +78,7 @@ get_match <- function(meta, alias = NULL) {
 #'
 #' @description
 #' `chk <- check_match(x)` summarises a match table (or the result of
-#' [add_data()]): how many rows got a value and why the others did not,
+#' [add_remote()]): how many rows got a value and why the others did not,
 #' how far (km and days) the satellite values are from the samples, and
 #' which rows look wrong: a time or (for lon/lat grids) position distance
 #' larger than the window (`outside_time_window`, `outside_space_window`;
@@ -92,8 +92,8 @@ get_match <- function(meta, alias = NULL) {
 #' `chk <- check_match(x, max_dist_km = 10, max_dt_days = 3)` also lists
 #' the rows whose value comes from farther away than these limits.
 #'
-#' @param x A match table from [get_match()] or `add_data(return =
-#'   "both")$match`, or the result of [add_data()].
+#' @param x A match table from [get_match()] or `add_remote(return =
+#'   "both")$match`, or the result of [add_remote()].
 #' @param alias Dataset alias, when `x` holds several.
 #' @param max_dist_km,max_dt_days Optional limits for the distance in km
 #'   and the absolute time distance in days.
@@ -109,7 +109,7 @@ get_match <- function(meta, alias = NULL) {
 #'                     valid_range = c(0, 1))
 #' meta <- data.frame(lat = c(79, 79.5, 80.2), lon = c(-2, 0, 8),
 #'                    date = c("2011-07-15", "2011-08-03", "2011-07-20"))
-#' meta <- add_data(meta, ds, tolerance = list(lat = 0.1, lon = 0.3),
+#' meta <- add_remote(meta, ds, tolerance = list(lat = 0.1, lon = 0.3),
 #'                  method = "mean")
 #' chk <- check_match(meta, max_dist_km = 5)
 #' chk
@@ -240,7 +240,7 @@ format_num <- function(x) {
 #' ds <- local_dataset("MODIS_LOCAL", path = dir, variables = "chlor_a")
 #' meta <- data.frame(lat = c(79, 79.5, 80), lon = c(-2, 0, 4),
 #'                    date = c("2011-07-15", "2011-08-03", "2011-07-20"))
-#' meta <- add_data(meta, ds, tolerance = list(lat = 0.2, lon = 0.5),
+#' meta <- add_remote(meta, ds, tolerance = list(lat = 0.2, lon = 0.5),
 #'                  method = "mean")
 #' plot_match(meta)
 plot_match <- function(x, alias = NULL) {
@@ -277,7 +277,7 @@ plot_match <- function(x, alias = NULL) {
   invisible(m)
 }
 
-# Match table from a match table or an add_data() result.
+# Match table from a match table or an add_remote() result.
 match_table <- function(x, alias = NULL, call = rlang::caller_env()) {
   if (is.data.frame(x) && all(c("status", "value", "dt_days") %in%
                                 base::names(x)) &&
@@ -299,7 +299,7 @@ match_table <- function(x, alias = NULL, call = rlang::caller_env()) {
     return(get_match(x, alias))
   }
   cli::cli_abort("{.arg x} must be a match table or the result of \\
-                  {.fn add_data}.", call = call)
+                  {.fn add_remote}.", call = call)
 }
 
 # Valid range of one variable: `valid_range` is [min, max] for all

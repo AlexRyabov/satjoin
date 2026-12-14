@@ -5,54 +5,54 @@
 #'
 #' @section Syntax:
 #' ```
-#' meta <- add_data(meta, alias)
-#' meta <- add_data(meta, alias, vars, by = by)
-#' meta <- add_data(meta, alias, vars, by = by, tolerance = tolerance,
+#' meta <- add_remote(meta, alias)
+#' meta <- add_remote(meta, alias, vars, by = by)
+#' meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance,
 #'                  method = "mean")
-#' meta <- add_data(meta, alias, ..., fallback = TRUE)
-#' meta <- add_data(meta, alias, ..., stats = TRUE, names = "{var}")
-#' res  <- add_data(meta, alias, ..., return = "both")
-#' plan <- add_data(meta, alias, ..., dry_run = TRUE)
+#' meta <- add_remote(meta, alias, ..., fallback = TRUE)
+#' meta <- add_remote(meta, alias, ..., stats = TRUE, names = "{var}")
+#' res  <- add_remote(meta, alias, ..., return = "both")
+#' plan <- add_remote(meta, alias, ..., dry_run = TRUE)
 #' ```
 #'
 #' @description
-#' `meta <- add_data(meta, alias)` adds one column per variable of the
+#' `meta <- add_remote(meta, alias)` adds one column per variable of the
 #' dataset `alias` to `meta`, named `{alias}_{var}`, using the dataset's
 #' default tolerances and the cell (and time step) that contains each
 #' point. Rows keep their order; rows without data get `NA`.
 #'
-#' `meta <- add_data(meta, alias, vars, by = by)` adds only `vars` and
+#' `meta <- add_remote(meta, alias, vars, by = by)` adds only `vars` and
 #' reads the coordinates from the columns named in `by`, e.g.
 #' `by = c(lat = "Latitude", lon = "Longitude", time = "date")` (plus
 #' `depth`, or `depth_min` and `depth_max`, for datasets with a depth axis).
 #'
-#' `meta <- add_data(meta, alias, vars, by = by, tolerance = tolerance,
+#' `meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance,
 #' method = "mean")` averages all valid cells within +-`tolerance` of each
 #' point, over all time steps in the window (`"median"` is also
 #' available). `tolerance` is a list of half-widths, e.g.
 #' `list(lat = 0.25, lon = 0.25, time = "5 days")`.
 #'
-#' `meta <- add_data(meta, alias, ..., fallback = TRUE)` (closest only)
+#' `meta <- add_remote(meta, alias, ..., fallback = TRUE)` (closest only)
 #' takes the next nearest time step in the window when the nearest one has
 #' no value at the point, e.g. chlorophyll under clouds. All steps in the
 #' window are then read.
 #'
-#' `meta <- add_data(meta, alias, ..., stats = TRUE, names = "{var}")` also
+#' `meta <- add_remote(meta, alias, ..., stats = TRUE, names = "{var}")` also
 #' adds `_n` (number of cells used), `_sd` (mean/median) or `_dist_km` and
 #' `_dt_days` (closest), and names the columns by the template `names`
 #' (`{alias}` and `{var}` are replaced).
 #'
-#' `res <- add_data(meta, alias, ..., return = "both")` returns
+#' `res <- add_remote(meta, alias, ..., return = "both")` returns
 #' `list(data = meta, match = match)`. With the default `return = "data"`
 #' the match table is attached to the result and read with [get_match()];
 #' check it with [check_match()] and [plot_match()].
 #'
-#' `plan <- add_data(meta, alias, ..., dry_run = TRUE)` only lists the
+#' `plan <- add_remote(meta, alias, ..., dry_run = TRUE)` only lists the
 #' time steps and plans which files would be read; nothing is downloaded
 #' and the plan from [plan_requests()] is returned.
 #'
 #' Identical stations (same position, time and, for depth datasets, depth)
-#' are matched once. Calling `add_data()` again with the same alias
+#' are matched once. Calling `add_remote()` again with the same alias
 #' replaces its columns instead of adding copies.
 #'
 #' @section Datasets:
@@ -122,7 +122,7 @@
 #'   date = c("2011-07-15", "2011-08-03", "2011-08-03", "2011-12-01")
 #' )
 #' by <- c(lat = "Latitude", lon = "Longitude", time = "date")
-#' meta2 <- add_data(meta, ds, by = by,
+#' meta2 <- add_remote(meta, ds, by = by,
 #'                   tolerance = list(lat = 0.1, lon = 0.3),
 #'                   method = "mean", stats = TRUE)
 #' meta2
@@ -130,7 +130,7 @@
 #' m <- get_match(meta2)
 #' m[, c("row_id", "file_id", "value", "n_cells", "status")]
 #' check_match(meta2)
-add_data <- function(meta, alias, vars = NULL,
+add_remote <- function(meta, alias, vars = NULL,
                      by = c(lat = "lat", lon = "lon", time = "date"),
                      tolerance = NULL,
                      method = c("closest", "mean", "median"),

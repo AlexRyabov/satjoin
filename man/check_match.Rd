@@ -7,7 +7,7 @@
 check_match(x, alias = NULL, max_dist_km = NULL, max_dt_days = NULL)
 }
 \arguments{
-\item{x}{A match table from \code{\link[=get_match]{get_match()}} or \code{add_data(return = "both")$match}, or the result of \code{\link[=add_data]{add_data()}}.}
+\item{x}{A match table from \code{\link[=get_match]{get_match()}} or \code{add_remote(return = "both")$match}, or the result of \code{\link[=add_remote]{add_remote()}}.}
 
 \item{alias}{Dataset alias, when \code{x} holds several.}
 
@@ -23,7 +23,7 @@ it gives a short report.
 }
 \description{
 \code{chk <- check_match(x)} summarises a match table (or the result of
-\code{\link[=add_data]{add_data()}}): how many rows got a value and why the others did not,
+\code{\link[=add_remote]{add_remote()}}): how many rows got a value and why the others did not,
 how far (km and days) the satellite values are from the samples, and
 which rows look wrong: a time or (for lon/lat grids) position distance
 larger than the window (\code{outside_time_window}, \code{outside_space_window};
@@ -52,7 +52,7 @@ ds <- local_dataset("MODIS_LOCAL", path = dir, variables = "chlor_a",
                     valid_range = c(0, 1))
 meta <- data.frame(lat = c(79, 79.5, 80.2), lon = c(-2, 0, 8),
                    date = c("2011-07-15", "2011-08-03", "2011-07-20"))
-meta <- add_data(meta, ds, tolerance = list(lat = 0.1, lon = 0.3),
+meta <- add_remote(meta, ds, tolerance = list(lat = 0.1, lon = 0.3),
                  method = "mean")
 chk <- check_match(meta, max_dist_km = 5)
 chk

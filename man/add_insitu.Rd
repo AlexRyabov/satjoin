@@ -67,7 +67,7 @@ without a profile get \code{NA}.
 
 \code{meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)}
 adds only the columns \code{vars} of \code{data}. \code{by} names the columns of
-\code{meta} (as in \code{\link[=add_data]{add_data()}}: \code{lat}, \code{lon}, \code{time}, and \code{depth} or
+\code{meta} (as in \code{\link[=add_remote]{add_remote()}}: \code{lat}, \code{lon}, \code{time}, and \code{depth} or
 \code{depth_min}/\code{depth_max}); \code{by_data} names the columns of \code{data}: \code{lat},
 \code{lon}, \code{time}, optional \code{depth} and optional \code{profile} (a cast or
 station id that groups the rows of one profile). By default \code{by_data}
@@ -77,7 +77,7 @@ is \code{by}.
 \code{list(km = 10, time = "1 day", depth = 5)}, and averages the levels in
 the depth window (\code{"median"} is also available). Missing entries keep
 their defaults (\code{km = 10}, \code{time = "1 day"}, \code{depth = 0}). Unlike
-\code{\link[=add_data]{add_data()}}, the spatial window is in km, not in degrees.
+\code{\link[=add_remote]{add_remote()}}, the spatial window is in km, not in degrees.
 
 \code{meta <- add_insitu(meta, data, alias, ..., stats = TRUE)} also adds
 \verb{_n} (number of levels used), \verb{_dist_km} and \verb{_dt_days} (distance to the
@@ -161,5 +161,5 @@ m <- get_match(meta2, "CTD")
 m[, c("row_id", "file_id", "sat_depth", "dist_km", "value", "status")]
 }
 \seealso{
-\code{\link[=add_data]{add_data()}} for satellite and model data.
+\code{\link[=add_remote]{add_remote()}} for satellite and model data.
 }

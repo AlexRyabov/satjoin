@@ -2,30 +2,30 @@
 % Please edit documentation in R/qc.R
 \name{get_match}
 \alias{get_match}
-\title{Get the match table of add_data()}
+\title{Get the match table of add_remote()}
 \usage{
 get_match(meta, alias = NULL)
 }
 \arguments{
-\item{meta}{The result of \code{\link[=add_data]{add_data()}}.}
+\item{meta}{The result of \code{\link[=add_remote]{add_remote()}}.}
 
 \item{alias}{Dataset alias (a string).}
 }
 \value{
-A tibble, see \code{\link[=add_data]{add_data()}}.
+A tibble, see \code{\link[=add_remote]{add_remote()}}.
 }
 \description{
-\code{m <- get_match(meta)} returns the match table that \code{\link[=add_data]{add_data()}}
+\code{m <- get_match(meta)} returns the match table that \code{\link[=add_remote]{add_remote()}}
 attached to \code{meta}; if several datasets were added, their tables are
 bound together (one \code{alias} column tells them apart).
 
 \code{m <- get_match(meta, alias)} returns the table of one dataset.
 
 The table is kept as an attribute. Its \code{row_id} are the rows of \code{meta}
-when \code{\link[=add_data]{add_data()}} was called: if \code{meta} was filtered, reordered or its
+when \code{\link[=add_remote]{add_remote()}} was called: if \code{meta} was filtered, reordered or its
 coordinate columns edited since, \code{get_match()} warns that the table is
 stale. Some operations (e.g. \code{rbind()}) drop the attribute; use
-\code{add_data(..., return = "both")} to keep the table separately.
+\code{add_remote(..., return = "both")} to keep the table separately.
 }
 \section{Syntax}{
 
@@ -40,7 +40,7 @@ dir <- system.file("extdata", "modis", package = "satjoin")
 ds <- local_dataset("MODIS_LOCAL", path = dir, variables = "chlor_a")
 meta <- data.frame(lat = c(79, 79.5), lon = c(-2, 0),
                    date = c("2011-07-15", "2011-08-03"))
-meta <- add_data(meta, ds)
+meta <- add_remote(meta, ds)
 m <- get_match(meta, "MODIS_LOCAL")
 m[, c("row_id", "file_id", "sat_lat", "sat_lon", "dist_km", "status")]
 }

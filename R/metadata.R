@@ -15,7 +15,7 @@ meta_axes <- c("lat", "lon", "time", "depth", "depth_min", "depth_max")
 #' `meta <- read_metadata(path)` reads a table of samples or stations from a
 #' CSV, TSV/TXT (tab separated), Excel (`.xlsx`, `.xls`) or RDS file into a
 #' tibble. Column names are kept as they are; the `by` argument of
-#' `add_data()` says which columns hold latitude, longitude, time and depth.
+#' `add_remote()` says which columns hold latitude, longitude, time and depth.
 #'
 #' `meta <- read_metadata(path, sheet = sheet)` reads the given Excel sheet
 #' (name or number) instead of the first one.
@@ -85,7 +85,7 @@ read_csv_any <- function(path, ...) {
 # Standardise the metadata columns named in `by` into a tibble with columns
 # row_id, lat, lon (-180..180), time (POSIXct UTC), optional depth or
 # depth_min/depth_max, input_ok and input_issue. Rows with invalid keys are
-# kept (input_ok = FALSE) so that the output of add_data() has the same rows
+# kept (input_ok = FALSE) so that the output of add_remote() has the same rows
 # as the input; a single warning summarises them.
 standardize_meta <- function(meta, by, call = rlang::caller_env()) {
   if (!is.data.frame(meta)) {
