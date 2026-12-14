@@ -57,8 +57,11 @@ row of \code{meta} the nearest \emph{profile} of \code{data} is chosen: the rows
 \code{by_data}). Only profiles within \code{tolerance$km} (great-circle distance)
 and \code{tolerance$time} (default 1 day, limits included) are considered; of
 these the nearest in distance wins, then the nearest in time. Then the
-levels of that profile are used as described under \emph{Depth}. Rows of
-\code{meta} keep their order; rows without a profile get \code{NA}.
+levels of that profile are used as described under \emph{Depth}. If all times
+of \code{meta} are dates without a time of day (00:00 UTC), each sample stands
+for its whole day: the time distance is measured to that day (0 within
+it), so the window is symmetric. Rows of \code{meta} keep their order; rows
+without a profile get \code{NA}.
 
 \code{meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)}
 adds only the columns \code{vars} of \code{data}. \code{by} names the columns of
@@ -107,7 +110,7 @@ Within the chosen profile (when \code{data} has a depth column):
 \item \code{meta} row with \code{depth_min}/\code{depth_max}: the levels in the interval,
 or the nearest level if there is none.
 \item \code{meta} without depth (or depth \code{NA}): \code{"mean"} and \code{"median"} use the
-whole profile; \code{"closest"} uses the shallowest level.
+whole profile; \code{"closest"} uses the shallowest level with a value.
 }
 
 \code{"closest"} takes the level nearest in depth (then nearest the middle of

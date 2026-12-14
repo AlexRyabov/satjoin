@@ -34,7 +34,7 @@ test_that("closest picks the nearest cast and the nearest level", {
   expect_equal(m$sat_depth, 10)
   expect_equal(m$ddepth, -2)
   expect_equal(m$status, "ok")
-  expect_equal(m$dt_days, 0.5)
+  expect_equal(m$dt_days, 0)   # date-only sample: same day
 })
 
 test_that("mean and median use the levels in the depth window", {
@@ -186,4 +186,50 @@ test_that("input errors are clear", {
   ctd$txt <- "a"
   expect_error(add_insitu(meta, ctd, "CTD", vars = "txt", by = by_m,
                           by_data = by_d), "numeric")
+})
+
+test_that("date-only samples stand for the whole day (symmetric window)", {
+  casts <- data.frame(
+    cast = 1:3, lat = 79, lon = 2,
+    time = as.POSIXct(c("2020-06-30 10:00", "2020-07-01 18:00",
+                        "2020-07-02 10:00"), tz = "UTC"),
+    depth = 5, temp = c(1, 2, 3)
+  )
+  meta <- data.frame(lat = 79, lon = 2, date = as.Date("2020-07-01"),
+                     depth = 5)
+  out <- add_insitu(meta, casts, "CTD", vars = "temp", by = by_m,
+                    by_data = by_d, stats = TRUE)
+  expect_equal(out$CTD_temp, 2)
+  expect_equal(out$CTD_temp_dt_days, 0)
+  # Without the same-day cast, both neighbours are inside +-1 day.
+  prev <- add_insitu(meta, casts[casts$cast != 2, ], "CTD", vars = "temp",
+                     by = by_m, by_data = by_d, stats = TRUE)
+  expect_equal(prev$CTD_temp, 3)          # +1d 10:00 is 10 h after the day
+  expect_equal(prev$CTD_temp_dt_days, 10 / 24)
+  only_prev <- add_insitu(meta, casts[casts$cast == 1, ], "CTD",
+                          vars = "temp", by = by_m, by_data = by_d,
+                          stats = TRUE)
+  expect_equal(only_prev$CTD_temp, 1)
+  expect_equal(only_prev$CTD_temp_dt_days, -14 / 24)
+})
+
+test_that("closest without sample depth: shallowest level with a value", {
+  ctd <- make_casts()
+  ctd$temp[ctd$depth == 5] <- NA
+  meta <- data.frame(lat = 79, lon = 2, date = "2020-07-01")
+  out <- add_insitu(meta, ctd, "CTD", vars = "temp",
+                    by = c(lat = "lat", lon = "lon", time = "date"),
+                    by_data = by_d)
+  expect_equal(out$CTD_temp, 10 + 10)
+  expect_equal(get_match(out, "CTD")$sat_depth, 10)
+})
+
+test_that("data rows without a profile id count as ignored", {
+  ctd <- make_casts()
+  ctd$cast[1] <- NA
+  meta <- data.frame(lat = 79, lon = 2, date = "2020-07-01", depth = 5)
+  expect_warning(
+    add_insitu(meta, ctd, "CTD", vars = "temp", by = by_m, by_data = by_d),
+    "1 of 12 rows"
+  )
 })

@@ -23,8 +23,11 @@
 #' `by_data`). Only profiles within `tolerance$km` (great-circle distance)
 #' and `tolerance$time` (default 1 day, limits included) are considered; of
 #' these the nearest in distance wins, then the nearest in time. Then the
-#' levels of that profile are used as described under *Depth*. Rows of
-#' `meta` keep their order; rows without a profile get `NA`.
+#' levels of that profile are used as described under *Depth*. If all times
+#' of `meta` are dates without a time of day (00:00 UTC), each sample stands
+#' for its whole day: the time distance is measured to that day (0 within
+#' it), so the window is symmetric. Rows of `meta` keep their order; rows
+#' without a profile get `NA`.
 #'
 #' `meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)`
 #' adds only the columns `vars` of `data`. `by` names the columns of
@@ -61,7 +64,7 @@
 #' * `meta` row with `depth_min`/`depth_max`: the levels in the interval,
 #'   or the nearest level if there is none.
 #' * `meta` without depth (or depth `NA`): `"mean"` and `"median"` use the
-#'   whole profile; `"closest"` uses the shallowest level.
+#'   whole profile; `"closest"` uses the shallowest level with a value.
 #'
 #' `"closest"` takes the level nearest in depth (then nearest the middle of
 #' the interval, then the shallower one) that has a value; `"mean"` and
@@ -151,7 +154,10 @@ add_insitu <- function(meta, data, alias, vars = NULL,
 
   std <- standardize_meta(meta, by)
   u <- unique_points(std, depth = d$has_depth)
-  values <- insitu_values(u$points, d, data, vars, tol, method)
+  # Dates without a time (all at 00:00 UTC) stand for the whole day.
+  t_ok <- std$time[std$input_ok]
+  date_only <- length(t_ok) > 0 && all(as.numeric(t_ok) %% 86400 == 0)
+  values <- insitu_values(u$points, d, data, vars, tol, method, date_only)
 
   all_matches <- attr(meta, "dd_match") %||% list()
   new_cols <- unlist(cols, use.names = FALSE)
@@ -282,16 +288,16 @@ standardize_data <- function(data, by_data, call = rlang::caller_env()) {
                               call)
     ok <- ok & !is.na(rows$depth)
   }
-  if (any(!ok)) {
-    cli::cli_warn("{sum(!ok)} of {nrow(data)} row{?s} of {.arg data} have \\
-                   missing or invalid position, time or depth and are \\
-                   ignored.", call = call)
-  }
   if ("profile" %in% names(by_data)) {
     rows$profile <- as.character(data[[by_data[["profile"]]]])
     ok <- ok & !is.na(rows$profile)
   } else {
     rows$profile <- paste(rows$lat, rows$lon, as.numeric(rows$time))
+  }
+  if (any(!ok)) {
+    cli::cli_warn("{sum(!ok)} of {nrow(data)} row{?s} of {.arg data} have \\
+                   missing or invalid position, time, depth or profile \\
+                   and are ignored.", call = call)
   }
   rows <- rows[ok, , drop = FALSE]
   key <- unique(rows$profile)
@@ -344,13 +350,15 @@ insitu_vars <- function(data, vars, by_data, call = rlang::caller_env()) {
 
 # One row per point and variable with the match columns and value, n_used,
 # sd, status.
-insitu_values <- function(points, d, data, vars, tol, method) {
+insitu_values <- function(points, d, data, vars, tol, method,
+                          date_only = FALSE) {
   prof <- d$profiles
   rows <- d$rows
   out <- vector("list", nrow(points))
   for (i in seq_len(nrow(points))) {
     p <- points[i, , drop = FALSE]
-    out[[i]] <- insitu_point(p, prof, rows, data, vars, tol, method)
+    out[[i]] <- insitu_point(p, prof, rows, data, vars, tol, method,
+                            date_only)
   }
   if (length(out) == 0) {
     return(tibble::tibble(point_id = integer(), var = character(),
@@ -362,7 +370,8 @@ insitu_values <- function(points, d, data, vars, tol, method) {
   dplyr::bind_rows(out)
 }
 
-insitu_point <- function(p, prof, rows, data, vars, tol, method) {
+insitu_point <- function(p, prof, rows, data, vars, tol, method,
+                         date_only = FALSE) {
   base <- tibble::tibble(
     point_id = p$point_id, var = vars, method = method,
     meta_lat = p$lat, meta_lon = p$lon, meta_time = p$time
@@ -371,7 +380,12 @@ insitu_point <- function(p, prof, rows, data, vars, tol, method) {
     base[[paste0("meta_", cl)]] <- p[[cl]]
   }
   dist <- haversine_km(p$lat, p$lon, prof$lat, prof$lon)
-  dt <- (as.numeric(prof$time) - as.numeric(p$time)) / 86400
+  # Date-only samples: the time distance to the day [t, t + 1 day), 0 inside.
+  dt <- if (date_only) {
+    -interval_dt_days(prof$time, p$time, p$time + 86400)
+  } else {
+    (as.numeric(prof$time) - as.numeric(p$time)) / 86400
+  }
   cand <- which(dist <= tol$km + 1e-9 & abs(dt) <= tol$time + 1e-9)
   na_time <- as.POSIXct(NA_real_, tz = "UTC")
   base$file_id <- NA_character_
@@ -469,11 +483,10 @@ insitu_levels <- function(p, lv, tol_depth, method) {
     hi <- p$depth_max
   }
   if (is.na(lo) || is.na(hi)) {
-    if (method != "closest") {
-      return(data.frame(row = lv$row, depth = dl, ddepth = NA_real_,
-                        dmid = 0))
-    }
-    lo <- hi <- min(dl)
+    # No sample depth: all levels; closest takes the shallowest level that
+    # has a value (dmid = depth orders them from the top).
+    return(data.frame(row = lv$row, depth = dl, ddepth = NA_real_,
+                      dmid = dl))
   }
   dd <- ifelse(dl < lo, dl - lo, ifelse(dl > hi, dl - hi, 0))
   k <- which(abs(dd) <= tol_depth + 1e-9)
