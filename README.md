@@ -66,25 +66,27 @@ Main arguments of `add_data()`:
 
 ## Datasets
 
-List the available aliases with `list_datasets()`. Alias names follow the
-scheme SERVER_SATELLITE_VARIABLE_PERIOD.
+List the available aliases with `list_datasets()`; `get_dataset("ALIAS")`
+shows all settings of one alias. Alias names follow the scheme
+SERVER_SATELLITE-OR-PRODUCT_QUANTITY_PERIOD. The links lead to the dataset
+pages of the providers (description, coverage, data access).
 
-| Alias | Data |
-|---|---|
-| `ERDDAP_MUR_SST_1D` | MUR sea surface temperature, daily, 0.01° |
-| `ERDDAP_MODIS_AQUA_CHL_8D` | MODIS Aqua chlorophyll-a, 8-day, 4 km |
-| `ERDDAP_OCCCI_CHL_8D` | ESA OC-CCI chlorophyll-a, 8-day, 4 km, 1997 onwards |
-| `ERDDAP_MODIS_AQUA_PAR_8D` | MODIS Aqua PAR, 8-day, 4 km |
-| `ERDDAP_MODIS_AQUA_KD490_8D` | MODIS Aqua Kd(490), 8-day, 4 km |
-| `ERDDAP_OCCCI_KD490_8D` | OC-CCI Kd(490), 8-day, 4 km |
-| `ERDDAP_NSIDC_CDR_SIC_1D` | NOAA/NSIDC sea ice concentration CDR, daily, 25 km |
-| `UB_AMSR_ASI_SIC_1D` | Uni Bremen ASI sea ice concentration, daily, 6.25 km |
-| `AWI_CS2SMOS_SIT_7D` | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows |
-| `COPERN_ARC_SIC_NRT_1D` | Copernicus Arctic sea ice concentration, near real time |
-| `COPERN_ARC_SIC_MY_1D` | Copernicus Arctic sea ice concentration, multi-year |
-| `COPERN_ARC_SST_1D` | Copernicus Arctic sea and ice surface temperature (°C) |
-| `COPERN_ARC_CHL_1D` | Copernicus Arctic chlorophyll-a L3, daily, 4 km |
-| `COPERN_ARC_BGC_MODEL_MY_1D` | Copernicus Arctic biogeochemistry **model** reanalysis |
+| Alias | Data | Dataset page |
+|---|---|---|
+| `ERDDAP_MUR_SST_1D` | MUR sea surface temperature, daily, 0.01° | [ERDDAP jplMURSST41](https://coastwatch.pfeg.noaa.gov/erddap/info/jplMURSST41/index.html) |
+| `ERDDAP_MODIS_AQUA_CHL_8D` | MODIS Aqua chlorophyll-a, 8-day, 4 km | [ERDDAP erdMH1chla8day_R202SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1chla8day_R202SQ/index.html) |
+| `ERDDAP_OCCCI_CHL_8D` | ESA OC-CCI chlorophyll-a, 8-day, 4 km, 1997 onwards | [ERDDAP pmlEsaCCI60OceanColor8Day](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColor8Day/index.html), [OC-CCI](https://www.oceancolour.org/) |
+| `ERDDAP_MODIS_AQUA_PAR_8D` | MODIS Aqua PAR, 8-day, 4 km | [ERDDAP erdMH1par08day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1par08day_R2022SQ/index.html) |
+| `ERDDAP_MODIS_AQUA_KD490_8D` | MODIS Aqua Kd(490), 8-day, 4 km | [ERDDAP erdMH1kd4908day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1kd4908day_R2022SQ/index.html) |
+| `ERDDAP_OCCCI_KD490_8D` | OC-CCI Kd(490), 8-day, 4 km | [ERDDAP pmlEsaCCI60OceanColor8Day](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColor8Day/index.html), [OC-CCI](https://www.oceancolour.org/) |
+| `ERDDAP_NSIDC_CDR_SIC_1D` | NOAA/NSIDC sea ice concentration CDR, daily, 25 km | [NSIDC G02202 v4](https://nsidc.org/data/g02202/versions/4), [ERDDAP nsidcG02202v4nh1day](https://coastwatch.pfeg.noaa.gov/erddap/info/nsidcG02202v4nh1day/index.html) |
+| `UB_AMSR_ASI_SIC_1D` | Uni Bremen ASI sea ice concentration, daily, 6.25 km | [Uni Bremen ASI AMSR-E/AMSR2](https://seaice.uni-bremen.de/sea-ice-concentration/amsre-amsr2/) |
+| `AWI_CS2SMOS_SIT_7D` | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows | [ESA SMOS-CryoSat L4 sea ice thickness](https://earth.esa.int/eogateway/catalog/smos-cryosat-l4-sea-ice-thickness), [AWI data portal](https://data.seaiceportal.de/) |
+| `COPERN_ARC_SIC_NRT_1D` | Copernicus Arctic sea ice concentration, near real time | [SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024/description) |
+| `COPERN_ARC_SIC_MY_1D` | Copernicus Arctic sea ice concentration, multi-year | [SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024/description) |
+| `COPERN_ARC_SST_1D` | Copernicus Arctic sea and ice surface temperature (°C) | [SEAICE_ARC_PHY_CLIMATE_L4_MY_011_016](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_CLIMATE_L4_MY_011_016/description) |
+| `COPERN_ARC_CHL_1D` | Copernicus Arctic chlorophyll-a L3, daily, 4 km | [OCEANCOLOUR_ARC_BGC_L3_MY_009_123](https://data.marine.copernicus.eu/product/OCEANCOLOUR_ARC_BGC_L3_MY_009_123/description) |
+| `COPERN_ARC_BGC_MODEL_MY_1D` | Copernicus Arctic biogeochemistry **model** reanalysis | [ARCTIC_MULTIYEAR_BGC_002_005](https://data.marine.copernicus.eu/product/ARCTIC_MULTIYEAR_BGC_002_005/description) |
 
 Full descriptions (periods, time stamps, coverage) are in
 `inst/config/datasets.yml`. No login is needed for any of these sources.
