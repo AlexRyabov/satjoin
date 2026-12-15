@@ -115,7 +115,7 @@ cmr_data_link <- function(entry, id) {
 # all variables of the dataset, as GeoTIFF in <cache_dir(alias)>/files/
 # named <file>__<lat0>_<lat1>_<lon0>_<lon1>.tif. A later request inside a
 # cached crop reads the crop; otherwise the file is downloaded again (to a
-# temporary file) and a new crop is saved.
+# temporary file) and saved as one crop covering the new and old regions.
 #' @export
 fetch_source.cmr <- function(source, ds, step, bbox, vars) {
   if (!rlang::is_string(step$url) || is.na(step$url)) {
@@ -124,7 +124,14 @@ fetch_source.cmr <- function(source, ds, step, bbox, vars) {
   dir <- file.path(cache_dir(ds[["alias"]]), "files")
   path <- cmr_cached_crop(dir, step$file_id, bbox)
   if (is.null(path)) {
+    # One crop per file: the new box grows to cover the old crops, which
+    # are deleted once the new crop is written.
+    old <- cmr_crops(dir, step$file_id)
     box <- cmr_crop_box(bbox)
+    for (b in old$box) {
+      box <- c(lat0 = min(box[["lat0"]], b[1]), lat1 = max(box[["lat1"]], b[2]),
+               lon0 = min(box[["lon0"]], b[3]), lon1 = max(box[["lon1"]], b[4]))
+    }
     tmp <- tempfile(fileext = ".nc")
     on.exit(unlink(tmp), add = TRUE)
     earthdata_download(step$url, tmp)
@@ -140,12 +147,22 @@ fetch_source.cmr <- function(source, ds, step, bbox, vars) {
       unlink(out)
       cli::cli_abort("Could not write {.path {path}}.")
     }
+    stale <- setdiff(file.path(dir, old$file), path)
+    unlink(stale)
   }
-  r <- tryCatch(terra::rast(path), error = function(e) {
-    unlink(path)  # a broken crop must not stay cached
+  # terra reads lazily: read the values here so that a damaged crop fails
+  # inside tryCatch and is removed from the cache. (terra::toMemory() would
+  # keep the file open on Windows, so the old crop could not be deleted.)
+  r <- tryCatch({
+    src <- terra::rast(path)[[vars]]
+    r <- terra::rast(src)
+    terra::values(r) <- terra::values(src)
+    names(r) <- names(src)
+    r
+  }, error = function(e) {
+    unlink(path)
     fetch_abort("Could not read the cached crop {.file {basename(path)}}.")
   })
-  r <- r[[vars]]
   new_grid(crop_bbox(r, bbox, ds), step, ds[["alias"]], vars)
 }
 
@@ -170,21 +187,29 @@ cmr_crop_name <- function(file_id, box) {
 
 # Path of a cached crop of `file_id` that covers `bbox`, or NULL.
 cmr_cached_crop <- function(dir, file_id, bbox) {
-  prefix <- paste0(safe_file_name(file_id), "__")
-  files <- list.files(dir, pattern = "\\.tif$")
-  files <- files[startsWith(files, prefix)]
-  if (length(files) == 0) return(NULL)
+  crops <- cmr_crops(dir, file_id)
   need <- cmr_crop_box(bbox)
-  for (f in files) {
-    v <- suppressWarnings(as.numeric(strsplit(
-      sub("\\.tif$", "", substring(f, nchar(prefix) + 1)), "_")[[1]]))
-    if (length(v) == 4 && !anyNA(v) &&
-        v[1] <= need[["lat0"]] && v[2] >= need[["lat1"]] &&
+  for (i in seq_along(crops$file)) {
+    v <- crops$box[[i]]
+    if (v[1] <= need[["lat0"]] && v[2] >= need[["lat1"]] &&
         v[3] <= need[["lon0"]] && v[4] >= need[["lon1"]]) {
-      return(file.path(dir, f))
+      return(file.path(dir, crops$file[i]))
     }
   }
   NULL
+}
+
+# Cached crops of `file_id`: file names and boxes (lat0, lat1, lon0, lon1).
+cmr_crops <- function(dir, file_id) {
+  prefix <- paste0(safe_file_name(file_id), "__")
+  files <- list.files(dir, pattern = "\\.tif$")
+  files <- files[startsWith(files, prefix)]
+  box <- lapply(files, function(f) {
+    suppressWarnings(as.numeric(strsplit(
+      sub("\\.tif$", "", substring(f, nchar(prefix) + 1)), "_")[[1]]))
+  })
+  ok <- vapply(box, function(v) length(v) == 4 && !anyNA(v), logical(1))
+  list(file = files[ok], box = box[ok])
 }
 
 # Earthdata Login: the archive redirects to urs.earthdata.nasa.gov, which

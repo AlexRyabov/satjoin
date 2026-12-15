@@ -302,8 +302,19 @@ test_that("cmr cache keeps only crops, reused when they cover the request", {
   res <- add_remote(outside, par_ds(), tolerance = tol, return = "both")
   expect_equal(hits(), 2)
   expect_equal(res$match$status, "ok")
-  expect_length(list.files(file.path(cache, "PAR_TEST", "files"),
-                           pattern = "\\.tif$"), 2)
+  crops <- list.files(file.path(cache, "PAR_TEST", "files"))
+  expect_equal(crops, paste0(par_id(starts[2], ends[2]), "__78_83_-4_9.tif"))
+  # The merged crop still serves the first stations without a download.
+  add_remote(meta, par_ds(), tolerance = tol)
+  expect_equal(hits(), 2)
+  # A damaged crop is removed and the file downloaded again.
+  writeLines("broken", file.path(cache, "PAR_TEST", "files", crops[1]))
+  res <- suppressWarnings(add_remote(meta, par_ds(), tolerance = tol,
+                                     return = "both"))
+  expect_equal(unique(res$match$status), "fetch_error")
+  expect_length(list.files(file.path(cache, "PAR_TEST", "files")), 0)
+  add_remote(meta, par_ds(), tolerance = tol)
+  expect_equal(hits(), 3)
 })
 
 test_that("cmr datasets need a collection version", {
