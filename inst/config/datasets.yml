@@ -152,19 +152,6 @@ ERDDAP_OCCCI_KD490_8D:
   units: m-1
   description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_8D), multi-sensor, 8-day composite, 4 km, 1997-09 onwards; 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period start; points are matched by the whole period, sat_time = period centre
 
-ERDDAP_NSIDC_CDR_SIC_1D:
-  renamed_from: [NSIDC_ICE]   # old alias (2026-12-09); gives an error naming this one
-  source: erddap
-  url: https://coastwatch.pfeg.noaa.gov/erddap/   # moved from polarwatch; data end 2024-12-31
-  dataset_id: nsidcG02202v4nh1day
-  variables: [cdr_seaice_conc]
-  dims: {"y": ygrid, "x": xgrid, time: time}  # quote "y": YAML 1.1 reads bare y as TRUE
-  crs: EPSG:3411
-  period: 1 day
-  default_tolerance: {"y": 25000, "x": 25000, time: 0.5 days}
-  valid_range: [0, 1]
-  description: NOAA/NSIDC sea ice concentration CDR v4, Northern Hemisphere, daily, 25 km
-
 UB_AMSR_ASI_SIC_1D:
   renamed_from: [UB_ASI_SIC]   # old alias (2026-12-09); gives an error naming this one
   source: download

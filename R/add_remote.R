@@ -70,7 +70,6 @@
 #' | `ERDDAP_MODIS_AQUA_PAR_8D` | `par` | MODIS Aqua PAR at the surface, 8-day, 4 km, 2002-07 to 2023-09 |
 #' | `ERDDAP_MODIS_AQUA_KD490_8D` | `Kd_490` | MODIS Aqua Kd(490), NASA KD2, 8-day, 4 km, 2002-07 onwards |
 #' | `ERDDAP_OCCCI_KD490_8D` | `kd_490` | OC-CCI Kd(490), Lee algorithm, 8-day, 4 km, 1997-09 onwards |
-#' | `ERDDAP_NSIDC_CDR_SIC_1D` | `cdr_seaice_conc` | NOAA/NSIDC sea ice concentration CDR, Arctic, daily, 25 km |
 #' | `UB_AMSR_ASI_SIC_1D` | `z` | Uni Bremen ASI sea ice concentration (AMSR-E/AMSR2), Arctic, daily, 6.25 km |
 #' | `AWI_CS2SMOS_SIT_7D` | `analysis_sea_ice_thickness`, ... | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows (overlapping, use closest), 25 km, Oct-Apr |
 #' | `COPERN_ARC_SIC_NRT_1D` | `sic` | Copernicus Arctic sea ice concentration, near real time, daily, 2024-11 onwards |

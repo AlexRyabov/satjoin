@@ -133,7 +133,6 @@ time stamp, default tolerance, coverage).\tabular{lll}{
    \code{ERDDAP_MODIS_AQUA_PAR_8D} \tab \code{par} \tab MODIS Aqua PAR at the surface, 8-day, 4 km, 2002-07 to 2023-09 \cr
    \code{ERDDAP_MODIS_AQUA_KD490_8D} \tab \code{Kd_490} \tab MODIS Aqua Kd(490), NASA KD2, 8-day, 4 km, 2002-07 onwards \cr
    \code{ERDDAP_OCCCI_KD490_8D} \tab \code{kd_490} \tab OC-CCI Kd(490), Lee algorithm, 8-day, 4 km, 1997-09 onwards \cr
-   \code{ERDDAP_NSIDC_CDR_SIC_1D} \tab \code{cdr_seaice_conc} \tab NOAA/NSIDC sea ice concentration CDR, Arctic, daily, 25 km \cr
    \code{UB_AMSR_ASI_SIC_1D} \tab \code{z} \tab Uni Bremen ASI sea ice concentration (AMSR-E/AMSR2), Arctic, daily, 6.25 km \cr
    \code{AWI_CS2SMOS_SIT_7D} \tab \code{analysis_sea_ice_thickness}, ... \tab AWI CryoSat-2/SMOS sea ice thickness, 7-day windows (overlapping, use closest), 25 km, Oct-Apr \cr
    \code{COPERN_ARC_SIC_NRT_1D} \tab \code{sic} \tab Copernicus Arctic sea ice concentration, near real time, daily, 2024-11 onwards \cr

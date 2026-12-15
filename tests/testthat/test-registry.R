@@ -243,3 +243,18 @@ test_that("help of add_remote lists every registry alias", {
   missing <- aliases[!vapply(aliases, grepl, logical(1), x = txt, fixed = TRUE)]
   expect_equal(missing, character(0))
 })
+
+test_that("removed aliases give an error with the reason and replacements", {
+  expect_false("ERDDAP_NSIDC_CDR_SIC_1D" %in% names(load_datasets()))
+  expect_error(get_dataset("ERDDAP_NSIDC_CDR_SIC_1D"),
+               "removed from the registry")
+  expect_error(get_dataset("NSIDC_ICE"), "UB_AMSR_ASI_SIC_1D")
+  expect_error(add_remote(data.frame(lat = 79, lon = 2, date = "2020-07-01"),
+                          "ERDDAP_NSIDC_CDR_SIC_1D"), "removed")
+  # Every suggested replacement exists.
+  reg <- load_datasets()
+  for (msg in unique(removed_aliases)) {
+    named <- regmatches(msg, gregexpr("[A-Z][A-Z0-9_]+_1D", msg))[[1]]
+    expect_true(all(named %in% names(reg)))
+  }
+})

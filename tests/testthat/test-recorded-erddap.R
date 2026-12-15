@@ -34,13 +34,14 @@ with_recorded <- function(name, code) {
 
 # add_remote(closest, tolerance 0) against ERDDAP's own nearest-node value
 # (griddap .csv for one point), both from the same recording.
-check_nearest <- function(alias, meta, projected = FALSE) {
+check_nearest <- function(alias, meta, projected = FALSE,
+                          registry = load_datasets()) {
   withr::local_options(satjoin.cache = withr::local_tempdir(),
                        satjoin.tries = 1)
-  ds <- get_dataset(alias)
+  ds <- get_dataset(alias, registry)
   tol <- if (projected) list(x = 0, y = 0, time = 0) else
     list(lat = 0, lon = 0, time = 0)
-  res <- add_remote(meta, alias, tolerance = tol, return = "both")
+  res <- add_remote(meta, ds, tolerance = tol, return = "both")
   m <- res$match
   expect_true(any(m$status == "ok"))
   for (i in which(m$status == "ok")) {
@@ -92,13 +93,15 @@ test_that("ERDDAP_OCCCI_CHL_8D: recorded 8-day periods, start stamps", {
   })
 })
 
-test_that("ERDDAP_NSIDC_CDR_SIC_1D: recorded projected grid (EPSG:3411)", {
+test_that("projected ERDDAP grid (EPSG:3411): recorded NSIDC CDR responses", {
   with_recorded("nsidc", {
     meta <- data.frame(lat = c(79.5, 78.2, 80.6, 77.9),
                        lon = c(-6, -2.5, 4, 11),
                        date = c("2020-03-10", "2020-03-10", "2020-07-10",
                                 "2020-07-10"))
-    check_nearest("ERDDAP_NSIDC_CDR_SIC_1D", meta, projected = TRUE)
+    reg <- load_datasets(test_path("fixtures", "registry-nsidc.yml"))
+    check_nearest("ERDDAP_NSIDC_CDR_SIC_1D", meta, projected = TRUE,
+                  registry = reg)
   })
 })
 

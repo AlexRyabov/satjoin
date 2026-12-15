@@ -167,6 +167,12 @@ get_dataset <- function(alias, registry = load_datasets()) {
                {.file {new_name}} (see {.fun cache_dir})."
       ))
     }
+    if (alias %in% names(removed_aliases)) {
+      cli::cli_abort(c(
+        "Dataset alias {.val {alias}} was removed from the registry.",
+        "i" = removed_aliases[[alias]]
+      ))
+    }
     cli::cli_abort(c(
       "Unknown dataset alias {.val {alias}}.",
       "i" = "Known aliases: {.val {names(registry)}}."
@@ -174,6 +180,19 @@ get_dataset <- function(alias, registry = load_datasets()) {
   }
   registry[[alias]]
 }
+
+# Aliases removed from the registry, with the reason and what to use
+# instead; get_dataset() names them in its error.
+nsidc_removed <- paste(
+  "The NSIDC sea ice CDR v4 daily dataset is no longer on the CoastWatch",
+  "ERDDAP server (removed 2026-12-15). Daily sea ice concentration:",
+  "\"UB_AMSR_ASI_SIC_1D\", \"COPERN_ARC_SIC_MY_1D\" or",
+  "\"COPERN_ARC_SIC_NRT_1D\"."
+)
+removed_aliases <- c(
+  ERDDAP_NSIDC_CDR_SIC_1D = nsidc_removed,
+  NSIDC_ICE = nsidc_removed
+)
 
 # New alias of a renamed one (registry field `renamed_from`), or NA.
 renamed_alias <- function(alias, registry) {

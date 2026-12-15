@@ -52,28 +52,6 @@ test_that("closest values agree with ERDDAP's own nearest-node values", {
   }
 })
 
-test_that("ERDDAP_NSIDC_CDR_SIC_1D (projected ERDDAP grid) agrees with ERDDAP's nodes", {
-  skip_online()
-  withr::local_options(satjoin.cache = withr::local_tempdir())
-  ds <- get_dataset("ERDDAP_NSIDC_CDR_SIC_1D")
-  meta <- data.frame(lat = c(79.5, 78.2, 80.6, 77.9),
-                     lon = c(-6, -2.5, 4, 11),
-                     date = c("2020-03-10", "2020-03-10", "2020-07-10",
-                              "2020-07-10"))
-  res <- add_remote(meta, ds, tolerance = list(x = 0, y = 0, time = 0),
-                  return = "both")
-  m <- res$match
-  expect_true(all(m$status %in% c("ok", "all_na")))
-  xy <- project_points(meta$lon, meta$lat, ds$crs)
-  for (i in which(m$status == "ok")) {
-    k <- m$row_id[i]
-    ref <- erddap_xy_value(ds, ds$variables[1], m$file_id[i], xy$y[k],
-                           xy$x[k])
-    expect_equal(m$value[i], ref, tolerance = 1e-4,
-                 label = paste("NSIDC row", k))
-  }
-})
-
 test_that("UB_AMSR_ASI_SIC_1D: download, both satellites, gap, file CRS", {
   skip_online()
   withr::local_options(satjoin.cache = withr::local_tempdir())

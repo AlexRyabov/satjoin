@@ -1,0 +1,15 @@
+# Test-only registry: ERDDAP_NSIDC_CDR_SIC_1D was removed from the package
+# registry on 2026-12-15 (dataset gone from CoastWatch). The recorded
+# responses in fixtures/http/nsidc still test projected ERDDAP grids.
+
+ERDDAP_NSIDC_CDR_SIC_1D:
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/   # moved from polarwatch; data end 2024-12-31
+  dataset_id: nsidcG02202v4nh1day
+  variables: [cdr_seaice_conc]
+  dims: {"y": ygrid, "x": xgrid, time: time}  # quote "y": YAML 1.1 reads bare y as TRUE
+  crs: EPSG:3411
+  period: 1 day
+  default_tolerance: {"y": 25000, "x": 25000, time: 0.5 days}
+  valid_range: [0, 1]
+  description: NOAA/NSIDC sea ice concentration CDR v4, Northern Hemisphere, daily, 25 km
