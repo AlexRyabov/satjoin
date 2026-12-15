@@ -82,7 +82,6 @@ pages of the providers (description, coverage, data access).
 | `ERDDAP_OCCCI_KD490_8D` | OC-CCI Kd(490), 8-day, 4 km | [ERDDAP pmlEsaCCI60OceanColor8Day](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColor8Day/index.html), [OC-CCI](https://www.oceancolour.org/) |
 | `ERDDAP_MODIS_AQUA_KD490_1D` | MODIS Aqua Kd(490), daily, 4 km | [ERDDAP erdMH1kd4901day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1kd4901day_R2022SQ/index.html) |
 | `ERDDAP_OCCCI_KD490_1D` | OC-CCI Kd(490), daily, 4 km | [ERDDAP pmlEsaCCI60OceanColorDaily](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColorDaily/index.html), [OC-CCI](https://www.oceancolour.org/) |
-| `NASA_MODIS_AQUA_PAR_1D` | MODIS Aqua PAR, daily, 4 km (Earthdata Login) | [NASA OB.DAAC MODISA_L3m_PAR](https://cmr.earthdata.nasa.gov/search/concepts/C3380709277-OB_CLOUD.html) |
 | `NASA_MODIS_AQUA_PAR_8D` | MODIS Aqua PAR, 8-day, 4 km (Earthdata Login) | [NASA OB.DAAC MODISA_L3m_PAR](https://cmr.earthdata.nasa.gov/search/concepts/C3380709277-OB_CLOUD.html) |
 | `UB_AMSR_ASI_SIC_1D` | Uni Bremen ASI sea ice concentration, daily, 6.25 km | [Uni Bremen ASI AMSR-E/AMSR2](https://seaice.uni-bremen.de/sea-ice-concentration/amsre-amsr2/) |
 | `AWI_CS2SMOS_SIT_7D` | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows | [ESA SMOS-CryoSat L4 sea ice thickness](https://earth.esa.int/eogateway/catalog/smos-cryosat-l4-sea-ice-thickness), [AWI data portal](https://data.seaiceportal.de/) |
@@ -105,8 +104,8 @@ EARTHDATA_PASSWORD='your password'
 
 Quote the password with single quotes if it contains a backslash, quotes
 or `${`: R removes or expands them in `.Renviron`.
-The `NASA_*` aliases download one global file (~25 MB) per day or period
-to the cache and cut the stations' window from it.
+The `NASA_*` aliases download one global file (~25 MB) per period and
+keep only the stations' region (rounded out to whole degrees) in the cache.
 
 ## Checking the match
 

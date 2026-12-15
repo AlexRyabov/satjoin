@@ -1,7 +1,7 @@
 # NASA Earthdata aliases against the real servers. Needs DD_ONLINE_TESTS=true
-# and EARTHDATA_USERNAME / EARTHDATA_PASSWORD (downloads ~25 MB per file).
+# and EARTHDATA_USERNAME / EARTHDATA_PASSWORD (downloads ~25 MB per file, keeps a crop).
 
-test_that("NASA_MODIS_AQUA_PAR_*: catalog, download, values in valid_range", {
+test_that("NASA_MODIS_AQUA_PAR_8D: catalog, download, values in valid_range", {
   if (!identical(Sys.getenv("DD_ONLINE_TESTS"), "true")) {
     skip("Online tests are off (set DD_ONLINE_TESTS=true).")
   }
@@ -11,7 +11,7 @@ test_that("NASA_MODIS_AQUA_PAR_*: catalog, download, values in valid_range", {
   withr::local_options(satjoin.cache = withr::local_tempdir())
   meta <- data.frame(lat = c(79.01, 78.51), lon = c(2.01, 5.01),
                      date = c("2024-07-05", "2024-07-05"))
-  for (alias in c("NASA_MODIS_AQUA_PAR_1D", "NASA_MODIS_AQUA_PAR_8D")) {
+  for (alias in "NASA_MODIS_AQUA_PAR_8D") {
     ds <- get_dataset(alias)
     cat <- list_times(ds, c("2024-07-01", "2024-07-10"))
     expect_gt(nrow(cat), 0)

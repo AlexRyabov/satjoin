@@ -1,4 +1,4 @@
-# NASA Earthdata: catalog from the CMR granule search, whole files
+# NASA Earthdata: catalog from the CMR granule search, files
 # downloaded with Earthdata Login and cropped locally (the OB.DAAC cloud
 # archive has no subsetting service).
 #
@@ -38,6 +38,7 @@ cmr_search <- function(ds, time_range = NULL) {
   cat <- ds[["catalog"]]
   query <- list(short_name = ds[["dataset_id"]],
                 version = cat[["version"]],
+                provider = cat[["provider"]],
                 page_size = getOption("satjoin.cmr_page_size", 2000),
                 sort_key = "start_date")
   if (!is.null(cat[["filename_filter"]])) {
@@ -80,8 +81,12 @@ cmr_granule_table <- function(entries) {
   end <- as_utc_time(vapply(entries, field, character(1), "time_end"),
                      "time_end")
   # CMR gives the last second of the period (23:59:59); the catalog uses
-  # half-open intervals [start, end).
-  end <- end + ifelse(format(end, "%S", tz = "UTC") == "59", 1, 0)
+  # half-open intervals [start, end): an end within 1 s before midnight is
+  # rounded up to midnight.
+  midnight <- as.POSIXct(as.Date(end, tz = "UTC") + 1, tz = "UTC")
+  gap <- as.numeric(difftime(midnight, end, units = "secs"))
+  end[!is.na(gap) & gap > 0 & gap <= 1] <-
+    midnight[!is.na(gap) & gap > 0 & gap <= 1]
   url <- vapply(seq_along(entries), function(i) {
     cmr_data_link(entries[[i]], id[i])
   }, character(1))
@@ -105,9 +110,81 @@ cmr_data_link <- function(entry, id) {
   NA_character_
 }
 
+# Global L3m files are large (~25 MB at 4 km), so only a crop is kept in
+# the cache: the region of the request rounded outward to whole degrees,
+# all variables of the dataset, as GeoTIFF in <cache_dir(alias)>/files/
+# named <file>__<lat0>_<lat1>_<lon0>_<lon1>.tif. A later request inside a
+# cached crop reads the crop; otherwise the file is downloaded again (to a
+# temporary file) and a new crop is saved.
 #' @export
 fetch_source.cmr <- function(source, ds, step, bbox, vars) {
-  fetch_whole_file(ds, step, bbox, vars, download = earthdata_download)
+  if (!rlang::is_string(step$url) || is.na(step$url)) {
+    cli::cli_abort("Catalog row {.val {step$file_id}} has no URL.")
+  }
+  dir <- file.path(cache_dir(ds[["alias"]]), "files")
+  path <- cmr_cached_crop(dir, step$file_id, bbox)
+  if (is.null(path)) {
+    box <- cmr_crop_box(bbox)
+    tmp <- tempfile(fileext = ".nc")
+    on.exit(unlink(tmp), add = TRUE)
+    earthdata_download(step$url, tmp)
+    x <- read_layers(tmp, ds[["variables"]], ds)
+    r <- terra::crop(x$raster, terra::ext(box[["lon0"]], box[["lon1"]],
+                                          box[["lat0"]], box[["lat1"]]),
+                     snap = "out")
+    path <- file.path(dir, cmr_crop_name(step$file_id, box))
+    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+    out <- paste0(path, ".tmp.tif")
+    terra::writeRaster(r, out, overwrite = TRUE)
+    if (!isTRUE(file.rename(out, path))) {
+      unlink(out)
+      cli::cli_abort("Could not write {.path {path}}.")
+    }
+  }
+  r <- tryCatch(terra::rast(path), error = function(e) {
+    unlink(path)  # a broken crop must not stay cached
+    fetch_abort("Could not read the cached crop {.file {basename(path)}}.")
+  })
+  r <- r[[vars]]
+  new_grid(crop_bbox(r, bbox, ds), step, ds[["alias"]], vars)
+}
+
+# The request region rounded outward to whole degrees (the whole longitude
+# range when the region crosses 180 degrees).
+cmr_crop_box <- function(bbox) {
+  lon <- c(bbox[["lon_min"]], bbox[["lon_max"]])
+  if (lon[1] > lon[2]) lon <- c(-180, 180)
+  box <- c(lat0 = max(-90, floor(bbox[["lat_min"]])),
+           lat1 = min(90, ceiling(bbox[["lat_max"]])),
+           lon0 = max(-180, floor(lon[1])),
+           lon1 = min(180, ceiling(lon[2])))
+  if (box[["lat1"]] <= box[["lat0"]]) box[["lat1"]] <- box[["lat0"]] + 1
+  if (box[["lon1"]] <= box[["lon0"]]) box[["lon1"]] <- box[["lon0"]] + 1
+  box
+}
+
+cmr_crop_name <- function(file_id, box) {
+  paste0(safe_file_name(file_id), "__",
+         paste(sprintf("%g", box), collapse = "_"), ".tif")
+}
+
+# Path of a cached crop of `file_id` that covers `bbox`, or NULL.
+cmr_cached_crop <- function(dir, file_id, bbox) {
+  prefix <- paste0(safe_file_name(file_id), "__")
+  files <- list.files(dir, pattern = "\\.tif$")
+  files <- files[startsWith(files, prefix)]
+  if (length(files) == 0) return(NULL)
+  need <- cmr_crop_box(bbox)
+  for (f in files) {
+    v <- suppressWarnings(as.numeric(strsplit(
+      sub("\\.tif$", "", substring(f, nchar(prefix) + 1)), "_")[[1]]))
+    if (length(v) == 4 && !anyNA(v) &&
+        v[1] <= need[["lat0"]] && v[2] >= need[["lat1"]] &&
+        v[3] <= need[["lon0"]] && v[4] >= need[["lon1"]]) {
+      return(file.path(dir, f))
+    }
+  }
+  NULL
 }
 
 # Earthdata Login: the archive redirects to urs.earthdata.nasa.gov, which
@@ -127,9 +204,17 @@ earthdata_download <- function(url, dest, fetch = TRUE) {
     req <- httr2::req_options(req, followlocation = 0L)
     req <- httr2::req_cookie_preserve(req, jar)
     req <- httr2::req_error(req, is_error = function(resp) FALSE)
-    on_login <- identical(httr2::url_parse(current)$hostname,
-                          earthdata_login_host)
+    parsed <- httr2::url_parse(current)
+    on_login <- identical(parsed$hostname, earthdata_login_host)
     if (on_login) {
+      if (!identical(parsed$scheme, "https")) {
+        cli::cli_abort(c(
+          "Refusing to send the Earthdata password over an unencrypted \\
+           connection.",
+          "i" = "URL: {.url {current}}"
+        ), class = c("dd_http_error", if (fetch) "dd_fetch_error"),
+        call = NULL)
+      }
       req <- httr2::req_auth_basic(req, login$user, login$password)
     }
     unlink(tmp)
@@ -141,13 +226,15 @@ earthdata_download <- function(url, dest, fetch = TRUE) {
       current <- httr2::url_modify_relative(current, location)
       next
     }
-    if (status %in% c(401, 403) && on_login) {
+    if (status %in% c(401, 403)) {
       cli::cli_abort(c(
-        "Earthdata Login refused the user name or password.",
+        if (on_login) "Earthdata Login refused the user name or password."
+        else "The NASA archive refused access (HTTP {status}).",
         "i" = "Check {.envvar EARTHDATA_USERNAME} and \\
                {.envvar EARTHDATA_PASSWORD} in {.file ~/.Renviron}, and \\
                that the OB.DAAC application is authorised in your \\
-               Earthdata profile."
+               Earthdata profile.",
+        "i" = "URL: {.url {url}}"
       ), class = c("dd_http_error", if (fetch) "dd_fetch_error"),
       call = NULL)
     }

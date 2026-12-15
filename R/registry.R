@@ -375,6 +375,12 @@ validate_dataset <- function(alias, entry) {
                                                       "listing"))) {
     add("source 'download' needs `catalog.type` url_template or listing")
   }
+  if (identical(cat_type, "cmr") &&
+      !(rlang::is_string(catalog[["version"]]) &&
+        nzchar(catalog[["version"]]))) {
+    # Without a version CMR mixes processing versions of the collection.
+    add("catalog type cmr needs `catalog.version` (the collection version)")
+  }
   if (rlang::is_string(cat_type) && cat_type %in% c("url_template",
                                                     "listing")) {
     for (msg in validate_templates(catalog)) add(msg)

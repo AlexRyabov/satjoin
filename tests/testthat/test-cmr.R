@@ -56,7 +56,7 @@ cmr_page <- function(entries, after = NULL) {
 par_ds <- function(...) {
   entry <- list(
     source = "cmr", dataset_id = "MODISA_L3m_PAR",
-    catalog = list(type = "cmr",
+    catalog = list(type = "cmr", version = "2022.0", provider = "OB_CLOUD",
                    filename_filter = "*.L3m.8D.PAR.par.4km.nc"),
     variables = "par", dims = list(lat = "lat", lon = "lon", time = "time"),
     lon_range = c(-180, 180), crs = "EPSG:4326", period = "8 days",
@@ -94,6 +94,8 @@ test_that("cmr catalog: pages, half-open periods, duplicates, links", {
   expect_equal(log$reqs[[2]]$headers[["CMR-Search-After"]], "token-1")
   q <- httr2::url_parse(log$reqs[[1]]$url)$query
   expect_equal(q$short_name, "MODISA_L3m_PAR")
+  expect_equal(q$version, "2022.0")
+  expect_equal(q$provider, "OB_CLOUD")
   expect_equal(q$readable_granule_name, "*.L3m.8D.PAR.par.4km.nc")
   expect_equal(q[["options[readable_granule_name][pattern]"]], "true")
   expect_equal(q$temporal, "2024-06-28T00:00:00Z,2024-07-12T00:00:00Z")
@@ -118,6 +120,8 @@ test_that("cmr catalog: no granules gives an empty catalog", {
 # host, which checks basic auth and redirects back; the archive then
 # redirects to the file host. Requests are logged with their auth header.
 local_earthdata_server <- function(files, user = "u", password = "p",
+                                   login = "https://urs.earthdata.nasa.gov",
+                                   archive_status = NULL,
                                    env = parent.frame()) {
   log <- new.env()
   log$hits <- list()
@@ -128,7 +132,8 @@ local_earthdata_server <- function(files, user = "u", password = "p",
     log$hits <- c(log$hits, list(list(host = u$hostname, auth = auth)))
     redirect <- function(to) httr2::response(302, headers = list(Location = to))
     if (u$hostname == "archive.example.org" && startsWith(u$path, "/public/")) {
-      return(redirect(paste0("https://urs.earthdata.nasa.gov/oauth/authorize",
+      if (!is.null(archive_status)) return(httr2::response(archive_status))
+      return(redirect(paste0(login, "/oauth/authorize",
                              "?state=", basename(u$path))))
     }
     if (u$hostname == "urs.earthdata.nasa.gov" && u$path != "/login-done") {
@@ -228,10 +233,82 @@ test_that("add_remote with source cmr: values, periods, cache", {
 })
 
 test_that("registry NASA PAR aliases are valid cmr datasets", {
-  for (alias in c("NASA_MODIS_AQUA_PAR_1D", "NASA_MODIS_AQUA_PAR_8D")) {
+  for (alias in "NASA_MODIS_AQUA_PAR_8D") {
     ds <- get_dataset(alias)
     expect_equal(ds$source, "cmr")
     expect_equal(ds$catalog$type, "cmr")
     expect_match(ds$catalog$filename_filter, "\\.PAR\\.par\\.4km\\.nc$")
   }
+})
+
+test_that("earthdata_download: https only for the password, archive refusal", {
+  withr::local_envvar(EARTHDATA_USERNAME = "u", EARTHDATA_PASSWORD = "p")
+  dir <- withr::local_tempdir()
+  files <- make_par_files(dir, starts[1], par_id(starts[1], ends[1]))
+  url <- paste0("https://archive.example.org/public/", names(files))
+  dest <- file.path(withr::local_tempdir(), "a.nc")
+  log <- local_earthdata_server(files, login = "http://urs.earthdata.nasa.gov")
+  err <- expect_error(earthdata_download(url, dest), "unencrypted")
+  expect_s3_class(err, "dd_fetch_error")
+  expect_false(any(vapply(log$hits, function(h) !is.null(h$auth), TRUE)))
+  local_earthdata_server(files, archive_status = 403)
+  err <- expect_error(earthdata_download(url, dest), "refused access")
+  expect_match(conditionMessage(err), "Earthdata profile")
+})
+
+test_that("cmr periods: end in the last second rounds up to midnight", {
+  e <- cmr_entry("x.nc", "2024-07-03", "2024-07-10")
+  e2 <- e
+  e2$time_end <- "2024-07-10T23:59:59.999Z"
+  e3 <- e
+  e3$time_end <- "2024-07-10T12:00:00Z"
+  g <- cmr_granule_table(list(e, e2, e3))
+  expect_equal(g$time_end, utc(c("2024-07-11 00:00:00", "2024-07-11 00:00:00",
+                                 "2024-07-10 12:00:00")))
+})
+
+test_that("cmr cache keeps only crops, reused when they cover the request", {
+  cache <- withr::local_tempdir()
+  withr::local_options(satjoin.cache = cache)
+  withr::local_envvar(EARTHDATA_USERNAME = "u", EARTHDATA_PASSWORD = "p")
+  dir <- withr::local_tempdir()
+  files <- make_par_files(dir, starts[2], par_id(starts[2], ends[2]))
+  log <- local_earthdata_server(files)
+  local_mocked_bindings(cmr_search = function(ds, time_range = NULL) {
+    list(cmr_entry(par_id(starts[2], ends[2]), starts[2], ends[2]))
+  })
+  hits <- function() {
+    sum(vapply(log$hits, `[[`, "", "host") == "files.example.org")
+  }
+  tol <- list(lat = 0, lon = 0, time = 0)
+  meta <- data.frame(lat = c(79.1, 78.5), lon = c(2.1, -3.3),
+                     date = "2024-07-05")
+  add_remote(meta, par_ds(), tolerance = tol)
+  expect_equal(hits(), 1)
+  cached <- list.files(cache, recursive = TRUE)
+  cached <- cached[!grepl("catalog", cached)]
+  expect_equal(basename(cached),
+               paste0(par_id(starts[2], ends[2]), "__78_80_-4_3.tif"))
+  expect_false(any(grepl("\\.nc$", cached)))
+  # Inside the cached crop: no download, same values as from the file.
+  inside <- data.frame(lat = 79.5, lon = 0.3, date = "2024-07-06")
+  res <- add_remote(inside, par_ds(), tolerance = tol, return = "both")
+  expect_equal(hits(), 1)
+  expect_equal(res$match$value,
+               par_fun(res$match$sat_lat, res$match$sat_lon,
+                       day_number(starts[2])), tolerance = 1e-4)
+  # Outside: downloaded again, a second crop is cached.
+  outside <- data.frame(lat = 82.5, lon = 8.1, date = "2024-07-06")
+  res <- add_remote(outside, par_ds(), tolerance = tol, return = "both")
+  expect_equal(hits(), 2)
+  expect_equal(res$match$status, "ok")
+  expect_length(list.files(file.path(cache, "PAR_TEST", "files"),
+                           pattern = "\\.tif$"), 2)
+})
+
+test_that("cmr datasets need a collection version", {
+  entry <- unclass(par_ds())
+  entry$catalog$version <- NULL
+  expect_match(validate_dataset("PAR_TEST", entry), "catalog.version",
+               all = FALSE)
 })

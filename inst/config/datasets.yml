@@ -182,24 +182,10 @@ ERDDAP_OCCCI_KD490_1D:
   units: m-1
   description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_1D), multi-sensor, daily, 4 km, 1997-09 onwards; time stamp of the source at 00:00 (day start); many gaps under clouds and ice (use fallback = TRUE or method = "mean" with a window of several days)
 
-NASA_MODIS_AQUA_PAR_1D:
-  source: cmr
-  dataset_id: MODISA_L3m_PAR   # CMR collection short name (OB.DAAC, R2022)
-  catalog: {type: cmr, filename_filter: "*.L3m.DAY.PAR.par.4km.nc"}
-  variables: [par]
-  dims: {lat: lat, lon: lon, time: time}   # files have no time axis: one file = one period
-  lon_range: [-180, 180]
-  crs: EPSG:4326
-  period: 1 day
-  default_tolerance: {lat: 0.05, lon: 0.05, time: 0.5 days}
-  valid_range: [0, 80]
-  units: einstein m-2 day-1
-  description: NASA OB.DAAC MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022, daily, 4 km, 2002-07 onwards (continues after the end of ERDDAP_MODIS_AQUA_PAR_8D in 2023-09); needs Earthdata Login (EARTHDATA_USERNAME, EARTHDATA_PASSWORD); one global file per day (~25 MB) is downloaded to the cache and cropped locally; no data in polar night
-
 NASA_MODIS_AQUA_PAR_8D:
   source: cmr
   dataset_id: MODISA_L3m_PAR   # CMR collection short name (OB.DAAC, R2022)
-  catalog: {type: cmr, filename_filter: "*.L3m.8D.PAR.par.4km.nc"}
+  catalog: {type: cmr, version: "2022.0", provider: OB_CLOUD, filename_filter: "*.L3m.8D.PAR.par.4km.nc"}   # collection C3380709277-OB_CLOUD
   variables: [par]
   dims: {lat: lat, lon: lon, time: time}   # files have no time axis: one file = one period
   lon_range: [-180, 180]
@@ -208,7 +194,7 @@ NASA_MODIS_AQUA_PAR_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0, 80]
   units: einstein m-2 day-1
-  description: NASA OB.DAAC MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022, 8-day composite, 4 km, 2002-07 onwards (continues after the end of ERDDAP_MODIS_AQUA_PAR_8D in 2023-09); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); period start and end from the NASA catalog; points are matched by the whole period, sat_time = period centre; needs Earthdata Login (EARTHDATA_USERNAME, EARTHDATA_PASSWORD); one global file per period (~25 MB) is downloaded to the cache and cropped locally; no data in polar night
+  description: NASA OB.DAAC MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022, 8-day composite, 4 km, 2002-07 onwards (continues after the end of ERDDAP_MODIS_AQUA_PAR_8D in 2023-09); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); period start and end from the NASA catalog; points are matched by the whole period, sat_time = period centre; needs Earthdata Login (EARTHDATA_USERNAME, EARTHDATA_PASSWORD); each global file (~25 MB) is downloaded once and only the region of the request (rounded out to whole degrees) is kept in the cache; no data in polar night
 
 UB_AMSR_ASI_SIC_1D:
   renamed_from: [UB_ASI_SIC]   # old alias (2026-12-09); gives an error naming this one
