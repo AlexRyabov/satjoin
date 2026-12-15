@@ -11,12 +11,18 @@
 
 #' @export
 fetch_source.download <- function(source, ds, step, bbox, vars) {
+  fetch_whole_file(ds, step, bbox, vars, download = http_download)
+}
+
+# Download the whole file of `step` into <cache_dir(alias)>/files/ (once)
+# and crop it to `bbox`. `download(url, dest)` fetches one file.
+fetch_whole_file <- function(ds, step, bbox, vars, download) {
   if (!rlang::is_string(step$url) || is.na(step$url)) {
     cli::cli_abort("Catalog row {.val {step$file_id}} has no URL.")
   }
   dest <- file.path(cache_dir(ds[["alias"]]), "files",
                     safe_file_name(step$file_id))
-  if (!file.exists(dest)) http_download(step$url, dest)
+  if (!file.exists(dest)) download(step$url, dest)
   x <- tryCatch(read_layers(dest, vars, ds, step$layer),
                 dd_fetch_error = function(e) {
                   unlink(dest)  # a broken download must not stay cached

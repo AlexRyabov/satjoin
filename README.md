@@ -82,6 +82,8 @@ pages of the providers (description, coverage, data access).
 | `ERDDAP_OCCCI_KD490_8D` | OC-CCI Kd(490), 8-day, 4 km | [ERDDAP pmlEsaCCI60OceanColor8Day](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColor8Day/index.html), [OC-CCI](https://www.oceancolour.org/) |
 | `ERDDAP_MODIS_AQUA_KD490_1D` | MODIS Aqua Kd(490), daily, 4 km | [ERDDAP erdMH1kd4901day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1kd4901day_R2022SQ/index.html) |
 | `ERDDAP_OCCCI_KD490_1D` | OC-CCI Kd(490), daily, 4 km | [ERDDAP pmlEsaCCI60OceanColorDaily](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColorDaily/index.html), [OC-CCI](https://www.oceancolour.org/) |
+| `NASA_MODIS_AQUA_PAR_1D` | MODIS Aqua PAR, daily, 4 km (Earthdata Login) | [NASA OB.DAAC MODISA_L3m_PAR](https://cmr.earthdata.nasa.gov/search/concepts/C3380709277-OB_CLOUD.html) |
+| `NASA_MODIS_AQUA_PAR_8D` | MODIS Aqua PAR, 8-day, 4 km (Earthdata Login) | [NASA OB.DAAC MODISA_L3m_PAR](https://cmr.earthdata.nasa.gov/search/concepts/C3380709277-OB_CLOUD.html) |
 | `UB_AMSR_ASI_SIC_1D` | Uni Bremen ASI sea ice concentration, daily, 6.25 km | [Uni Bremen ASI AMSR-E/AMSR2](https://seaice.uni-bremen.de/sea-ice-concentration/amsre-amsr2/) |
 | `AWI_CS2SMOS_SIT_7D` | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows | [ESA SMOS-CryoSat L4 sea ice thickness](https://earth.esa.int/eogateway/catalog/smos-cryosat-l4-sea-ice-thickness), [AWI data portal](https://data.seaiceportal.de/) |
 | `COPERN_ARC_SIC_NRT_1D` | Copernicus Arctic sea ice concentration, near real time | [SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024/description) |
@@ -91,7 +93,20 @@ pages of the providers (description, coverage, data access).
 | `COPERN_ARC_BGC_MODEL_MY_1D` | Copernicus Arctic biogeochemistry **model** reanalysis | [ARCTIC_MULTIYEAR_BGC_002_005](https://data.marine.copernicus.eu/product/ARCTIC_MULTIYEAR_BGC_002_005/description) |
 
 Full descriptions (periods, time stamps, coverage) are in
-`inst/config/datasets.yml`. No login is needed for any of these sources.
+`inst/config/datasets.yml`. No login is needed except for the `NASA_*`
+aliases, which need a free NASA Earthdata account
+(<https://urs.earthdata.nasa.gov>). Put the user name and password in the
+file `~/.Renviron` (never in a script) and restart R:
+
+```
+EARTHDATA_USERNAME=your_name
+EARTHDATA_PASSWORD='your password'
+```
+
+Quote the password with single quotes if it contains a backslash, quotes
+or `${`: R removes or expands them in `.Renviron`.
+The `NASA_*` aliases download one global file (~25 MB) per day or period
+to the cache and cut the stations' window from it.
 
 ## Checking the match
 
