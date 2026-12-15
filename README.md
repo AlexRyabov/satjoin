@@ -51,8 +51,9 @@ meta <- meta |>
 ```
 
 Each call returns the input table with the same rows in the same order and new
-columns named `{alias}_{variable}` (or your own: `names = c("sst", "ice")`, one per variable in `vars`). Points
-without data get `NA`, not an error.
+columns named `{alias}_{variable}`, or your own names with
+`names = c("sst", "ice")` (one per variable in `vars`). Points without data
+get `NA`, not an error.
 
 Main arguments of `add_remote()`:
 

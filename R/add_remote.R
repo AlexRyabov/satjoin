@@ -233,7 +233,7 @@ prepare_columns <- function(meta, all_matches, alias, new_cols,
       cli::cli_abort(c(
         "Column {.field {taken}} holds data of {.val {other}}.",
         "i" = "Choose other column names with {.arg names}, or leave it \\
-               out for the default {.code alias_var}."
+               out for the default {.code <alias>_<var>}."
       ), call = call)
     }
   }
@@ -274,6 +274,10 @@ match_stale <- function(meta, info) {
 # variable, in the order of `vars`.
 new_column_names <- function(names, alias, vars, method, stats, by,
                              call = rlang::caller_env()) {
+  if (anyDuplicated(vars)) {
+    cli::cli_abort("{.arg vars} contains duplicated variables: \\
+                    {.val {unique(vars[duplicated(vars)])}}.", call = call)
+  }
   base <- if (is.null(names)) {
     paste0(alias, "_", vars)
   } else {
@@ -339,7 +343,8 @@ check_column_names <- function(names, vars, call) {
        themselves, one per variable in {.arg vars}.",
       "i" = "E.g. {.code vars = c(\"analysed_st\", \"sea_ice_fraction\"), \\
              names = c(\"sst\", \"ice_frac\")}.",
-      "i" = "Leave {.arg names} out for the default {.code alias_var}."
+      "i" = "Leave {.arg names} out for the default {.code <alias>_<var>}, \\
+             e.g. {.code COPERN_ARC_SST_1D_analysed_st}."
     ), call = call)
   }
   if (!is.character(names) || anyNA(names)) {

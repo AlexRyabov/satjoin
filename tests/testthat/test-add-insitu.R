@@ -248,4 +248,7 @@ test_that("add_insitu(): names are plain column names, one per variable", {
   expect_error(add_insitu(meta, ctd, "CTD", vars = c("temp", "sal"),
                           by = by_m, by_data = by_d, names = "t"),
                "1 name for 2 variables")
+  expect_error(add_insitu(meta, ctd, "CTD", vars = c("temp", "temp"),
+                          by = by_m, by_data = by_d, names = c("a", "b")),
+               "duplicated variables")
 })

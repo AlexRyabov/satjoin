@@ -284,6 +284,8 @@ test_that("names: one plain column name per variable", {
   expect_error(add_remote(s$meta, s$ds, by = s$by, names = NA_character_),
                "without")
   expect_error(add_remote(s$meta, s$ds, by = s$by, names = 1), "character")
+  expect_error(add_remote(s$meta, s$ds, vars = c("sst", "sst"), by = s$by,
+                          names = c("a", "b")), "duplicated variables")
 })
 
 test_that("names: duplicates and order with several variables", {

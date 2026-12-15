@@ -353,7 +353,7 @@ insitu_vars <- function(data, vars, by_data, call = rlang::caller_env()) {
     cli::cli_abort("Column{?s} {.val {not_num}} of {.arg data} must be \\
                     numeric.", call = call)
   }
-  unique(vars)
+  vars
 }
 
 # One row per point and variable with the match columns and value, n_used,
