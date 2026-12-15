@@ -93,6 +93,24 @@ test_that("ERDDAP_OCCCI_CHL_8D: recorded 8-day periods, start stamps", {
   })
 })
 
+test_that("Kd490 daily aliases: recorded days, noon and start stamps", {
+  with_recorded("kd1d", {
+    # Off the cell edges (4 km grid nodes at 1/48 + k/24 deg), so the
+    # nearest node is unique.
+    meta <- data.frame(lat = c(78.51, 79.01), lon = c(5.01, 2.01),
+                       date = c("2020-07-05", "2020-07-06"))
+    day <- as.POSIXct(c("2020-07-05", "2020-07-06"), tz = "UTC")
+    # MODIS stamps the day at noon, OC-CCI at 00:00; both cover one day.
+    for (alias in c("ERDDAP_MODIS_AQUA_KD490_1D", "ERDDAP_OCCCI_KD490_1D")) {
+      m <- check_nearest(alias, meta)$match
+      expect_equal(m$file_time_start, day)
+      expect_equal(m$file_time_end, day + 86400)
+      expect_equal(m$sat_time, day + 43200)
+      expect_true(all(m$dt_days == 0))
+    }
+  })
+})
+
 test_that("projected ERDDAP grid (EPSG:3411): recorded NSIDC CDR responses", {
   with_recorded("nsidc", {
     meta <- data.frame(lat = c(79.5, 78.2, 80.6, 77.9),

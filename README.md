@@ -80,6 +80,8 @@ pages of the providers (description, coverage, data access).
 | `ERDDAP_MODIS_AQUA_PAR_8D` | MODIS Aqua PAR, 8-day, 4 km | [ERDDAP erdMH1par08day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1par08day_R2022SQ/index.html) |
 | `ERDDAP_MODIS_AQUA_KD490_8D` | MODIS Aqua Kd(490), 8-day, 4 km | [ERDDAP erdMH1kd4908day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1kd4908day_R2022SQ/index.html) |
 | `ERDDAP_OCCCI_KD490_8D` | OC-CCI Kd(490), 8-day, 4 km | [ERDDAP pmlEsaCCI60OceanColor8Day](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColor8Day/index.html), [OC-CCI](https://www.oceancolour.org/) |
+| `ERDDAP_MODIS_AQUA_KD490_1D` | MODIS Aqua Kd(490), daily, 4 km | [ERDDAP erdMH1kd4901day_R2022SQ](https://coastwatch.pfeg.noaa.gov/erddap/info/erdMH1kd4901day_R2022SQ/index.html) |
+| `ERDDAP_OCCCI_KD490_1D` | OC-CCI Kd(490), daily, 4 km | [ERDDAP pmlEsaCCI60OceanColorDaily](https://coastwatch.pfeg.noaa.gov/erddap/info/pmlEsaCCI60OceanColorDaily/index.html), [OC-CCI](https://www.oceancolour.org/) |
 | `UB_AMSR_ASI_SIC_1D` | Uni Bremen ASI sea ice concentration, daily, 6.25 km | [Uni Bremen ASI AMSR-E/AMSR2](https://seaice.uni-bremen.de/sea-ice-concentration/amsre-amsr2/) |
 | `AWI_CS2SMOS_SIT_7D` | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows | [ESA SMOS-CryoSat L4 sea ice thickness](https://earth.esa.int/eogateway/catalog/smos-cryosat-l4-sea-ice-thickness), [AWI data portal](https://data.seaiceportal.de/) |
 | `COPERN_ARC_SIC_NRT_1D` | Copernicus Arctic sea ice concentration, near real time | [SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024/description) |

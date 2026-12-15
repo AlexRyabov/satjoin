@@ -14,7 +14,8 @@ test_that("registry ERDDAP aliases: catalog, values in valid_range", {
   meta <- data.frame(lat = c(79.0, 78.8), lon = c(2.0, -3.0),
                      date = c("2020-07-10", "2020-08-05"))
   for (alias in c("ERDDAP_MUR_SST_1D", "ERDDAP_MODIS_AQUA_CHL_8D", "ERDDAP_OCCCI_CHL_8D", "ERDDAP_MODIS_AQUA_PAR_8D",
-                   "ERDDAP_MODIS_AQUA_KD490_8D", "ERDDAP_OCCCI_KD490_8D")) {
+                   "ERDDAP_MODIS_AQUA_KD490_8D", "ERDDAP_OCCCI_KD490_8D",
+                   "ERDDAP_MODIS_AQUA_KD490_1D", "ERDDAP_OCCCI_KD490_1D")) {
     ds <- get_dataset(alias)
     cat <- list_times(ds, c("2020-07-01", "2020-08-31"))
     expect_gt(nrow(cat), 0)
@@ -36,7 +37,8 @@ test_that("closest values agree with ERDDAP's own nearest-node values", {
   meta <- data.frame(lat = c(79.03, 78.71, 76.4), lon = c(2.04, -3.13, 10.2),
                      date = c("2020-07-10", "2020-07-10", "2020-08-05"))
   for (alias in c("ERDDAP_MUR_SST_1D", "ERDDAP_MODIS_AQUA_CHL_8D", "ERDDAP_OCCCI_CHL_8D", "ERDDAP_MODIS_AQUA_PAR_8D",
-                   "ERDDAP_MODIS_AQUA_KD490_8D", "ERDDAP_OCCCI_KD490_8D")) {
+                   "ERDDAP_MODIS_AQUA_KD490_8D", "ERDDAP_OCCCI_KD490_8D",
+                   "ERDDAP_MODIS_AQUA_KD490_1D", "ERDDAP_OCCCI_KD490_1D")) {
     ds <- get_dataset(alias)
     var <- ds$variables[1]
     res <- add_remote(meta, alias, tolerance = list(lat = 0, lon = 0,

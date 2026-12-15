@@ -152,6 +152,36 @@ ERDDAP_OCCCI_KD490_8D:
   units: m-1
   description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_8D), multi-sensor, 8-day composite, 4 km, 1997-09 onwards; 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period start; points are matched by the whole period, sat_time = period centre
 
+ERDDAP_MODIS_AQUA_KD490_1D:
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: erdMH1kd4901day_R2022SQ   # MODIS Aqua R2022 science quality
+  catalog: {type: erddap, stamp: center}   # stamp at noon of the day
+  variables: [Kd_490]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 0.5 days}
+  valid_range: [0.01, 6.4]
+  units: m-1
+  description: MODIS Aqua diffuse attenuation coefficient at 490 nm (Kd_490, NASA KD2 algorithm), R2022 SQ, daily, 4 km, 2002-07 onwards; time stamp of the source at noon (day centre); many gaps under clouds and ice (use fallback = TRUE or method = "mean" with a window of several days)
+
+ERDDAP_OCCCI_KD490_1D:
+  source: erddap
+  url: https://coastwatch.pfeg.noaa.gov/erddap/
+  dataset_id: pmlEsaCCI60OceanColorDaily   # daily version of ERDDAP_OCCCI_KD490_8D
+  catalog: {type: erddap, stamp: start}   # stamp at 00:00 (P1D)
+  variables: [kd_490]
+  dims: {lat: latitude, lon: longitude, time: time}
+  lon_range: [-180, 180]
+  crs: EPSG:4326
+  period: 1 day
+  default_tolerance: {lat: 0.05, lon: 0.05, time: 0.5 days}
+  valid_range: [0.01, 6.4]
+  units: m-1
+  description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_1D), multi-sensor, daily, 4 km, 1997-09 onwards; time stamp of the source at 00:00 (day start); many gaps under clouds and ice (use fallback = TRUE or method = "mean" with a window of several days)
+
 UB_AMSR_ASI_SIC_1D:
   renamed_from: [UB_ASI_SIC]   # old alias (2026-12-09); gives an error naming this one
   source: download
