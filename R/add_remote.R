@@ -10,7 +10,7 @@
 #' meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance,
 #'                  method = "mean")
 #' meta <- add_remote(meta, alias, ..., fallback = TRUE)
-#' meta <- add_remote(meta, alias, ..., stats = TRUE, names = "{var}")
+#' meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)
 #' res  <- add_remote(meta, alias, ..., return = "both")
 #' plan <- add_remote(meta, alias, ..., dry_run = TRUE)
 #' ```
@@ -37,10 +37,12 @@
 #' no value at the point, e.g. chlorophyll under clouds. All steps in the
 #' window are then read.
 #'
-#' `meta <- add_remote(meta, alias, ..., stats = TRUE, names = "{var}")` also
-#' adds `_n` (number of cells used), `_sd` (mean/median) or `_dist_km` and
-#' `_dt_days` (closest), and names the columns by the template `names`
-#' (`{alias}` and `{var}` are replaced).
+#' `meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)`
+#' also adds `_n` (number of cells used), `_sd` (mean/median) or `_dist_km`
+#' and `_dt_days` (closest), and names the new columns `names`: one column
+#' name per variable, in the order of `vars`, e.g.
+#' `vars = c("analysed_st", "sea_ice_fraction"), names = c("sst", "ice_frac")`.
+#' The statistics columns get the same names plus `_n`, `_sd`, ...
 #'
 #' `res <- add_remote(meta, alias, ..., return = "both")` returns
 #' `list(data = meta, match = match)`. With the default `return = "data"`
@@ -94,7 +96,9 @@
 #'   nearest has no value.
 #' @param quality Quality masking; see [match_points()].
 #' @param stats Add the columns `_n`, `_sd`, `_dist_km`, `_dt_days`.
-#' @param names Template of the new column names.
+#' @param names Names of the new columns: one per variable, in the order of
+#'   `vars` (or of the dataset's variables when `vars` is `NULL`). Default
+#'   `NULL`: `{alias}_{var}`, e.g. `COPERN_ARC_SST_1D_analysed_st`.
 #' @param refresh Rebuild the cached list of time steps (see
 #'   [list_times()]).
 #' @param dry_run Only plan; return the plan.
@@ -134,7 +138,7 @@ add_remote <- function(meta, alias, vars = NULL,
                      tolerance = NULL,
                      method = c("closest", "mean", "median"),
                      fallback = FALSE, quality = NULL, stats = FALSE,
-                     names = "{alias}_{var}", refresh = FALSE,
+                     names = NULL, refresh = FALSE,
                      dry_run = FALSE, return = c("data", "both"),
                      registry = NULL) {
   method <- rlang::arg_match(method)
@@ -216,7 +220,7 @@ add_remote <- function(meta, alias, vars = NULL,
 }
 
 # Make room for the new columns of `alias`: a column made for another
-# alias is not silently taken over (e.g. names = "{var}" for two SST
+# alias is not silently taken over (e.g. names = "sst" for two SST
 # datasets), and the columns of an earlier call with the same alias are
 # removed, so stale statistics of another method do not stay behind.
 prepare_columns <- function(meta, all_matches, alias, new_cols,
@@ -228,8 +232,8 @@ prepare_columns <- function(meta, all_matches, alias, new_cols,
     if (length(taken) > 0) {
       cli::cli_abort(c(
         "Column {.field {taken}} holds data of {.val {other}}.",
-        "i" = "Use a {.arg names} template with {.code {{alias}}}, e.g. \\
-               {.code names = \"{{alias}}_{{var}}\"}."
+        "i" = "Choose other column names with {.arg names}, or leave it \\
+               out for the default {.code alias_var}."
       ), call = call)
     }
   }
@@ -266,19 +270,16 @@ match_stale <- function(meta, info) {
 }
 
 # Names of the new columns: list(value = c(var = name), n = ..., ...).
-new_column_names <- function(template, alias, vars, method, stats, by,
+# `names` is NULL (default "{alias}_{var}") or one column name per
+# variable, in the order of `vars`.
+new_column_names <- function(names, alias, vars, method, stats, by,
                              call = rlang::caller_env()) {
-  if (!rlang::is_string(template) || !grepl("{var}", template, fixed = TRUE)) {
-    if (!(rlang::is_string(template) && length(vars) == 1)) {
-      cli::cli_abort(c(
-        "{.arg names} must be a single string containing {.code {{var}}}.",
-        "i" = "E.g. {.code names = \"{{alias}}_{{var}}\"}."
-      ), call = call)
-    }
+  base <- if (is.null(names)) {
+    paste0(alias, "_", vars)
+  } else {
+    check_column_names(names, vars, call)
   }
-  base <- gsub("{alias}", alias, template, fixed = TRUE)
-  base <- vapply(vars, function(v) gsub("{var}", v, base, fixed = TRUE),
-                 character(1))
+  base <- stats::setNames(base, vars)
   out <- list(value = base)
   if (stats) {
     out$n <- paste0(base, "_n")
@@ -327,4 +328,38 @@ rows_match <- function(match, std, u, vars, alias, method) {
   }
   m <- tibble::add_column(m, alias = alias, .after = "row_id")
   m[order(m$row_id, match(m$var, vars), m$file_time_start), , drop = FALSE]
+}
+
+# Check user-given column names: one plain, non-empty, unique name per
+# variable. Curly braces mean the old template form ("{alias}_{var}").
+check_column_names <- function(names, vars, call) {
+  if (is.character(names) && any(grepl("[{}]", names))) {
+    cli::cli_abort(c(
+      "{.arg names} is no longer a template: give the column names \\
+       themselves, one per variable in {.arg vars}.",
+      "i" = "E.g. {.code vars = c(\"analysed_st\", \"sea_ice_fraction\"), \\
+             names = c(\"sst\", \"ice_frac\")}.",
+      "i" = "Leave {.arg names} out for the default {.code alias_var}."
+    ), call = call)
+  }
+  if (!is.character(names) || anyNA(names)) {
+    cli::cli_abort("{.arg names} must be a character vector without \\
+                    {.code NA}.", call = call)
+  }
+  if (length(names) != length(vars)) {
+    cli::cli_abort(c(
+      "{.arg names} has {length(names)} name{?s} for {length(vars)} \\
+       variable{?s}.",
+      "i" = "Give one column name per variable, in the order of \\
+             {.arg vars}: {.val {vars}}."
+    ), call = call)
+  }
+  if (!all(nzchar(trimws(names)))) {
+    cli::cli_abort("{.arg names} contains an empty name.", call = call)
+  }
+  if (anyDuplicated(names)) {
+    cli::cli_abort("{.arg names} contains duplicated names: \\
+                    {.val {unique(names[duplicated(names)])}}.", call = call)
+  }
+  unname(names)
 }

@@ -12,6 +12,7 @@
 #' meta <- add_insitu(meta, data, alias, ..., tolerance = tolerance,
 #'                    method = "mean")
 #' meta <- add_insitu(meta, data, alias, ..., stats = TRUE)
+#' meta <- add_insitu(meta, data, alias, vars, ..., names = names)
 #' res  <- add_insitu(meta, data, alias, ..., return = "both")
 #' ```
 #'
@@ -49,6 +50,10 @@
 #' `meta <- add_insitu(meta, data, alias, ..., stats = TRUE)` also adds
 #' `_n` (number of levels used), `_dist_km` and `_dt_days` (distance to the
 #' profile) and, for mean/median, `_sd`.
+#'
+#' `meta <- add_insitu(meta, data, alias, vars, ..., names = names)` names
+#' the new columns `names`: one column name per variable, in the order of
+#' `vars`, e.g. `vars = c("temp", "sal"), names = c("ctd_t", "ctd_s")`.
 #'
 #' `res <- add_insitu(meta, data, alias, ..., return = "both")` returns
 #' `list(data = meta, match = match)`. With the default `return = "data"`
@@ -96,7 +101,8 @@
 #'   days) and `depth` (m).
 #' @param method `"closest"`, `"mean"` or `"median"` (the depth step).
 #' @param stats Add the columns `_n`, `_dist_km`, `_dt_days` and `_sd`.
-#' @param names Template of the new column names.
+#' @param names Names of the new columns: one per variable, in the order of
+#'   `vars`. Default `NULL`: `{alias}_{var}`, e.g. `CTD_temp`.
 #' @param return `"data"` or `"both"`.
 #'
 #' @return `meta` with the new columns and the match table attached (see
@@ -135,7 +141,7 @@ add_insitu <- function(meta, data, alias, vars = NULL,
                        by_data = by,
                        tolerance = list(km = 10, time = "1 day", depth = 0),
                        method = c("closest", "mean", "median"),
-                       stats = FALSE, names = "{alias}_{var}",
+                       stats = FALSE, names = NULL,
                        return = c("data", "both")) {
   method <- rlang::arg_match(method)
   return <- rlang::arg_match(return)

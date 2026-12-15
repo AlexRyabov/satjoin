@@ -14,7 +14,7 @@ add_remote(
   fallback = FALSE,
   quality = NULL,
   stats = FALSE,
-  names = "{alias}_{var}",
+  names = NULL,
   refresh = FALSE,
   dry_run = FALSE,
   return = c("data", "both"),
@@ -44,7 +44,9 @@ nearest has no value.}
 
 \item{stats}{Add the columns \verb{_n}, \verb{_sd}, \verb{_dist_km}, \verb{_dt_days}.}
 
-\item{names}{Template of the new column names.}
+\item{names}{Names of the new columns: one per variable, in the order of
+\code{vars} (or of the dataset's variables when \code{vars} is \code{NULL}). Default
+\code{NULL}: \verb{\{alias\}_\{var\}}, e.g. \code{COPERN_ARC_SST_1D_analysed_st}.}
 
 \item{refresh}{Rebuild the cached list of time steps (see
 \code{\link[=list_times]{list_times()}}).}
@@ -87,10 +89,12 @@ takes the next nearest time step in the window when the nearest one has
 no value at the point, e.g. chlorophyll under clouds. All steps in the
 window are then read.
 
-\code{meta <- add_remote(meta, alias, ..., stats = TRUE, names = "{var}")} also
-adds \verb{_n} (number of cells used), \verb{_sd} (mean/median) or \verb{_dist_km} and
-\verb{_dt_days} (closest), and names the columns by the template \code{names}
-(\code{{alias}} and \code{{var}} are replaced).
+\code{meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)}
+also adds \verb{_n} (number of cells used), \verb{_sd} (mean/median) or \verb{_dist_km}
+and \verb{_dt_days} (closest), and names the new columns \code{names}: one column
+name per variable, in the order of \code{vars}, e.g.
+\verb{vars = c("analysed_st", "sea_ice_fraction"), names = c("sst", "ice_frac")}.
+The statistics columns get the same names plus \verb{_n}, \verb{_sd}, ...
 
 \code{res <- add_remote(meta, alias, ..., return = "both")} returns
 \code{list(data = meta, match = match)}. With the default \code{return = "data"}
@@ -113,7 +117,7 @@ meta <- add_remote(meta, alias, vars, by = by)
 meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance,
                  method = "mean")
 meta <- add_remote(meta, alias, ..., fallback = TRUE)
-meta <- add_remote(meta, alias, ..., stats = TRUE, names = "\{var\}")
+meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)
 res  <- add_remote(meta, alias, ..., return = "both")
 plan <- add_remote(meta, alias, ..., dry_run = TRUE)
 }\if{html}{\out{</div>}}

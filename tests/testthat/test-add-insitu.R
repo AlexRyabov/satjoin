@@ -233,3 +233,19 @@ test_that("data rows without a profile id count as ignored", {
     "1 of 12 rows"
   )
 })
+
+test_that("add_insitu(): names are plain column names, one per variable", {
+  ctd <- make_casts()
+  ctd$sal <- 34
+  meta <- data.frame(lat = 79, lon = 2, date = "2020-07-01", depth = 5)
+  out <- add_insitu(meta, ctd, "CTD", vars = c("temp", "sal"), by = by_m,
+                    by_data = by_d, names = c("t_ctd", "s_ctd"))
+  expect_equal(out$t_ctd, 15)
+  expect_equal(out$s_ctd, 34)
+  expect_error(add_insitu(meta, ctd, "CTD", vars = "temp", by = by_m,
+                          by_data = by_d, names = "{alias}_{var}"),
+               "no longer a template")
+  expect_error(add_insitu(meta, ctd, "CTD", vars = c("temp", "sal"),
+                          by = by_m, by_data = by_d, names = "t"),
+               "1 name for 2 variables")
+})

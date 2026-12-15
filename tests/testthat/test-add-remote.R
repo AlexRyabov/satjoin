@@ -73,7 +73,7 @@ test_that("stats columns, names template and repeated calls", {
   expect_equal(out2$TEST_LOCAL_sst_n[1], 1L)
   # Custom names.
   out3 <- suppressWarnings(add_remote(s$meta, s$ds, by = s$by,
-                                    names = "sat_{var}"))
+                                    names = "sat_sst"))
   expect_true("sat_sst" %in% names(out3))
   expect_error(add_remote(s$meta, s$ds, by = s$by, names = "Lat"),
                "overwrite")
@@ -222,13 +222,13 @@ test_that("a column of another dataset is not taken over", {
   s <- local_add_setup()
   ds2 <- s$ds
   ds2$alias <- "OTHER"
-  out <- suppressWarnings(add_remote(s$meta, s$ds, by = s$by, names = "{var}"))
+  out <- suppressWarnings(add_remote(s$meta, s$ds, by = s$by, names = "sst"))
   expect_error(suppressWarnings(add_remote(out, ds2, by = s$by,
-                                         names = "{var}")),
+                                         names = "sst")),
                "holds data of")
   # The same dataset may replace its own column.
   expect_message(suppressWarnings(add_remote(out, s$ds, by = s$by,
-                                           names = "{var}")),
+                                           names = "sst")),
                  "Replacing")
 })
 
@@ -258,4 +258,40 @@ test_that("check_match flags values from outside the spatial window", {
 test_that("the old name add_data() stops with an error naming add_remote()", {
   expect_error(add_data(), "renamed to .*add_remote")
   expect_error(add_data(data.frame(), "ERDDAP_MUR_SST_1D"), "add_remote")
+})
+
+test_that("names: one plain column name per variable", {
+  s <- local_add_setup()
+  out <- suppressWarnings(add_remote(s$meta, s$ds, by = s$by,
+                                     names = "my_sst", stats = TRUE))
+  expect_true(all(c("my_sst", "my_sst_n", "my_sst_dist_km") %in% names(out)))
+  expect_false("TEST_LOCAL_sst" %in% names(out))
+  expect_equal(attr(get_match(out), "dd_info")$columns, "my_sst")
+  # Default names stay {alias}_{var}.
+  def <- suppressWarnings(add_remote(s$meta, s$ds, by = s$by))
+  expect_true("TEST_LOCAL_sst" %in% names(def))
+  # Errors.
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = "{alias}_{var}"),
+               "no longer a template")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = "sat_{var}"),
+               "no longer a template")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = c("a", "b")),
+               "2 names for 1 variable")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = character()),
+               "0 names")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = ""), "empty")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = " "), "empty")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = NA_character_),
+               "without")
+  expect_error(add_remote(s$meta, s$ds, by = s$by, names = 1), "character")
+})
+
+test_that("names: duplicates and order with several variables", {
+  vars <- c("a", "b")
+  expect_error(check_column_names(c("x", "x"), vars, NULL), "duplicated")
+  cols <- new_column_names(c("x", "y"), "AL", vars, "mean", TRUE, c())
+  expect_equal(cols$value, c(a = "x", b = "y"))
+  expect_equal(unname(cols$sd), c("x_sd", "y_sd"))
+  def <- new_column_names(NULL, "AL", vars, "closest", FALSE, c())
+  expect_equal(unname(def$value), c("AL_a", "AL_b"))
 })

@@ -14,7 +14,7 @@ add_insitu(
   tolerance = list(km = 10, time = "1 day", depth = 0),
   method = c("closest", "mean", "median"),
   stats = FALSE,
-  names = "{alias}_{var}",
+  names = NULL,
   return = c("data", "both")
 )
 }
@@ -41,7 +41,8 @@ days) and \code{depth} (m).}
 
 \item{stats}{Add the columns \verb{_n}, \verb{_dist_km}, \verb{_dt_days} and \verb{_sd}.}
 
-\item{names}{Template of the new column names.}
+\item{names}{Names of the new columns: one per variable, in the order of
+\code{vars}. Default \code{NULL}: \verb{\{alias\}_\{var\}}, e.g. \code{CTD_temp}.}
 
 \item{return}{\code{"data"} or \code{"both"}.}
 }
@@ -83,6 +84,10 @@ their defaults (\code{km = 10}, \code{time = "1 day"}, \code{depth = 0}). Unlike
 \verb{_n} (number of levels used), \verb{_dist_km} and \verb{_dt_days} (distance to the
 profile) and, for mean/median, \verb{_sd}.
 
+\code{meta <- add_insitu(meta, data, alias, vars, ..., names = names)} names
+the new columns \code{names}: one column name per variable, in the order of
+\code{vars}, e.g. \verb{vars = c("temp", "sal"), names = c("ctd_t", "ctd_s")}.
+
 \code{res <- add_insitu(meta, data, alias, ..., return = "both")} returns
 \code{list(data = meta, match = match)}. With the default \code{return = "data"}
 the match table is attached to the result and read with
@@ -99,6 +104,7 @@ meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)
 meta <- add_insitu(meta, data, alias, ..., tolerance = tolerance,
                    method = "mean")
 meta <- add_insitu(meta, data, alias, ..., stats = TRUE)
+meta <- add_insitu(meta, data, alias, vars, ..., names = names)
 res  <- add_insitu(meta, data, alias, ..., return = "both")
 }\if{html}{\out{</div>}}
 }
