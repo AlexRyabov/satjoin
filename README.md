@@ -54,7 +54,6 @@ Each call returns the input table with the same rows in the same order and new
 columns named `{alias}_{variable}` (change them with `names = ...`). Points
 without data get `NA`, not an error.
 
-
 Main arguments of `add_remote()`:
 
 - `by`: which columns of your table hold latitude, longitude, time and depth.
