@@ -54,9 +54,6 @@ Each call returns the input table with the same rows in the same order and new
 columns named `{alias}_{variable}` (change them with `names = ...`). Points
 without data get `NA`, not an error.
 
-`add_remote()` was called `add_data()` before 2026-12-14; the old name now
-stops with an error. To add values from another table (in-situ samples, CTD
-profiles) instead of satellite data, use `add_insitu()` (see `?add_insitu`).
 
 Main arguments of `add_remote()`:
 
