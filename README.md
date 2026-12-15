@@ -105,8 +105,9 @@ EARTHDATA_PASSWORD='your password'
 Quote the password with single quotes if it contains a backslash, quotes
 or `${`: R removes or expands them in `.Renviron`.
 The `NASA_*` aliases download a global file (~25 MB) per period when the
-cache has no crop covering the stations, and keep one crop per file
-(the regions requested so far, rounded out to whole degrees).
+cache has no crop covering the stations, and keep only compressed crops
+of the regions requested so far (rounded out to whole degrees; nearby
+regions are merged into one crop).
 
 ## Checking the match
 

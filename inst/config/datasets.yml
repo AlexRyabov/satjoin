@@ -194,7 +194,7 @@ NASA_MODIS_AQUA_PAR_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0, 80]
   units: einstein m-2 day-1
-  description: NASA OB.DAAC MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022, 8-day composite, 4 km, 2002-07 onwards (continues after the end of ERDDAP_MODIS_AQUA_PAR_8D in 2023-09); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); period start and end from the NASA catalog; points are matched by the whole period, sat_time = period centre; needs Earthdata Login (EARTHDATA_USERNAME, EARTHDATA_PASSWORD); a global file (~25 MB) is downloaded only when no cached crop covers the request; the cache keeps one crop per file (the regions requested so far, rounded out to whole degrees); no data in polar night
+  description: NASA OB.DAAC MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022, 8-day composite, 4 km, 2002-07 onwards (continues after the end of ERDDAP_MODIS_AQUA_PAR_8D in 2023-09); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); period start and end from the NASA catalog; points are matched by the whole period, sat_time = period centre; needs Earthdata Login (EARTHDATA_USERNAME, EARTHDATA_PASSWORD); a global file (~25 MB) is downloaded only when no cached crop covers the request; the cache keeps compressed crops of the regions requested so far, rounded out to whole degrees (nearby regions merged into one crop); no data in polar night
 
 UB_AMSR_ASI_SIC_1D:
   renamed_from: [UB_ASI_SIC]   # old alias (2026-12-09); gives an error naming this one

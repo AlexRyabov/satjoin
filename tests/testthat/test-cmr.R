@@ -297,13 +297,13 @@ test_that("cmr cache keeps only crops, reused when they cover the request", {
   expect_equal(res$match$value,
                par_fun(res$match$sat_lat, res$match$sat_lon,
                        day_number(starts[2])), tolerance = 1e-4)
-  # Outside: downloaded again, a second crop is cached.
-  outside <- data.frame(lat = 82.5, lon = 8.1, date = "2024-07-06")
+  # Outside but near: downloaded again, merged into one crop.
+  outside <- data.frame(lat = 80.5, lon = 3.5, date = "2024-07-06")
   res <- add_remote(outside, par_ds(), tolerance = tol, return = "both")
   expect_equal(hits(), 2)
   expect_equal(res$match$status, "ok")
   crops <- list.files(file.path(cache, "PAR_TEST", "files"))
-  expect_equal(crops, paste0(par_id(starts[2], ends[2]), "__78_83_-4_9.tif"))
+  expect_equal(crops, paste0(par_id(starts[2], ends[2]), "__78_81_-4_4.tif"))
   # The merged crop still serves the first stations without a download.
   add_remote(meta, par_ds(), tolerance = tol)
   expect_equal(hits(), 2)
@@ -322,4 +322,28 @@ test_that("cmr datasets need a collection version", {
   entry$catalog$version <- NULL
   expect_match(validate_dataset("PAR_TEST", entry), "catalog.version",
                all = FALSE)
+})
+
+test_that("cmr crops of distant regions are kept apart", {
+  cache <- withr::local_tempdir()
+  withr::local_options(satjoin.cache = cache)
+  withr::local_envvar(EARTHDATA_USERNAME = "u", EARTHDATA_PASSWORD = "p")
+  dir <- withr::local_tempdir()
+  files <- make_par_files(dir, starts[2], par_id(starts[2], ends[2]))
+  log <- local_earthdata_server(files)
+  local_mocked_bindings(cmr_search = function(ds, time_range = NULL) {
+    list(cmr_entry(par_id(starts[2], ends[2]), starts[2], ends[2]))
+  })
+  tol <- list(lat = 0, lon = 0, time = 0)
+  add_remote(data.frame(lat = 75.5, lon = -9.5, date = "2024-07-05"),
+             par_ds(), tolerance = tol)
+  res <- add_remote(data.frame(lat = 82.5, lon = 9.5, date = "2024-07-05"),
+                    par_ds(), tolerance = tol, return = "both")
+  expect_equal(res$match$status, "ok")
+  crops <- list.files(file.path(cache, "PAR_TEST", "files"))
+  expect_equal(sort(crops), sort(paste0(par_id(starts[2], ends[2]),
+                                        c("__75_76_-10_-9.tif",
+                                          "__82_83_9_10.tif"))))
+  expect_match(terra::describe(file.path(cache, "PAR_TEST", "files",
+                                         crops[1])), "DEFLATE", all = FALSE)
 })

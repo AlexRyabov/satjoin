@@ -115,7 +115,7 @@ cmr_data_link <- function(entry, id) {
 # all variables of the dataset, as GeoTIFF in <cache_dir(alias)>/files/
 # named <file>__<lat0>_<lat1>_<lon0>_<lon1>.tif. A later request inside a
 # cached crop reads the crop; otherwise the file is downloaded again (to a
-# temporary file) and saved as one crop covering the new and old regions.
+# temporary file) and saved as a crop, merged with nearby old crops.
 #' @export
 fetch_source.cmr <- function(source, ds, step, bbox, vars) {
   if (!rlang::is_string(step$url) || is.na(step$url)) {
@@ -124,13 +124,21 @@ fetch_source.cmr <- function(source, ds, step, bbox, vars) {
   dir <- file.path(cache_dir(ds[["alias"]]), "files")
   path <- cmr_cached_crop(dir, step$file_id, bbox)
   if (is.null(path)) {
-    # One crop per file: the new box grows to cover the old crops, which
-    # are deleted once the new crop is written.
+    # Nearby crops are merged into one: the new box grows to cover an old
+    # crop when the union is at most twice the area of the two boxes (far
+    # apart regions keep separate crops). Merged crops are deleted once the
+    # new crop is written.
     old <- cmr_crops(dir, step$file_id)
     box <- cmr_crop_box(bbox)
-    for (b in old$box) {
-      box <- c(lat0 = min(box[["lat0"]], b[1]), lat1 = max(box[["lat1"]], b[2]),
-               lon0 = min(box[["lon0"]], b[3]), lon1 = max(box[["lon1"]], b[4]))
+    merged <- logical(length(old$file))
+    for (i in seq_along(old$file)) {
+      b <- old$box[[i]]
+      u <- c(lat0 = min(box[["lat0"]], b[1]), lat1 = max(box[["lat1"]], b[2]),
+             lon0 = min(box[["lon0"]], b[3]), lon1 = max(box[["lon1"]], b[4]))
+      if (box_area(u) <= 2 * (box_area(box) + box_area(b))) {
+        box <- u
+        merged[i] <- TRUE
+      }
     }
     tmp <- tempfile(fileext = ".nc")
     on.exit(unlink(tmp), add = TRUE)
@@ -142,12 +150,13 @@ fetch_source.cmr <- function(source, ds, step, bbox, vars) {
     path <- file.path(dir, cmr_crop_name(step$file_id, box))
     dir.create(dir, recursive = TRUE, showWarnings = FALSE)
     out <- paste0(path, ".tmp.tif")
-    terra::writeRaster(r, out, overwrite = TRUE)
+    terra::writeRaster(r, out, overwrite = TRUE,
+                       gdal = c("COMPRESS=DEFLATE", "PREDICTOR=3"))
     if (!isTRUE(file.rename(out, path))) {
       unlink(out)
       cli::cli_abort("Could not write {.path {path}}.")
     }
-    stale <- setdiff(file.path(dir, old$file), path)
+    stale <- setdiff(file.path(dir, old$file[merged]), path)
     unlink(stale)
   }
   # terra reads lazily: read the values here so that a damaged crop fails
@@ -302,3 +311,6 @@ earthdata_credentials <- function() {
   }
   list(user = user, password = password)
 }
+
+# Area of a crop box in square degrees (lat0, lat1, lon0, lon1).
+box_area <- function(b) (b[[2]] - b[[1]]) * (b[[4]] - b[[3]])
