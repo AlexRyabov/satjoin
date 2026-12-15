@@ -185,8 +185,8 @@ get_dataset <- function(alias, registry = load_datasets()) {
 # instead; get_dataset() names them in its error.
 nsidc_removed <- paste(
   "The NSIDC sea ice CDR v4 daily dataset is no longer on the CoastWatch",
-  "ERDDAP server (removed 2026-12-15). Daily sea ice concentration:",
-  "\"UB_AMSR_ASI_SIC_1D\", \"COPERN_ARC_SIC_MY_1D\" or",
+  "ERDDAP server; alias removed from satjoin on 2026-12-15. Daily sea ice",
+  "concentration: \"UB_AMSR_ASI_SIC_1D\", \"COPERN_ARC_SIC_MY_1D\" or",
   "\"COPERN_ARC_SIC_NRT_1D\"."
 )
 removed_aliases <- c(

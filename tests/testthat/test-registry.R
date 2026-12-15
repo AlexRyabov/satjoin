@@ -255,6 +255,13 @@ test_that("removed aliases give an error with the reason and replacements", {
   reg <- load_datasets()
   for (msg in unique(removed_aliases)) {
     named <- regmatches(msg, gregexpr("[A-Z][A-Z0-9_]+_1D", msg))[[1]]
+    expect_gt(length(named), 0)
     expect_true(all(named %in% names(reg)))
   }
+})
+
+test_that("removed aliases are not registry aliases or renamed_from names", {
+  reg <- load_datasets()
+  old <- unlist(lapply(reg, `[[`, "renamed_from"))
+  expect_length(intersect(names(removed_aliases), c(names(reg), old)), 0)
 })
