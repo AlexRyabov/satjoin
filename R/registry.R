@@ -424,7 +424,11 @@ validate_dataset <- function(alias, entry) {
       add("`default_tolerance` must be a mapping of axis -> tolerance")
     } else {
       if (is.list(dims) && !is.null(names(dims))) {
-        extra_tol <- setdiff(names(tol), names(dims))
+        extra_tol <- setdiff(names(tol), c(names(dims), "km"))
+        if ("km" %in% names(tol) &&
+            any(c("lat", "lon", "x", "y") %in% names(tol))) {
+          add("`default_tolerance` cannot give both `km` and lat/lon (x/y)")
+        }
         if (length(extra_tol) > 0) {
           add(paste0("`default_tolerance` has axes not in `dims`: ",
                      paste(extra_tol, collapse = ", ")))

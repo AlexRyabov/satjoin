@@ -9,6 +9,7 @@
 #' plan <- plan_requests(points, catalog, ds, tolerance = tolerance)
 #' plan <- plan_requests(points, catalog, ds, method = "mean")
 #' plan <- plan_requests(points, catalog, ds, fallback = TRUE)
+#' plan <- plan_requests(points, catalog, ds, method = "gauss", sigma_km = 10)
 #' ```
 #'
 #' @description
@@ -20,7 +21,9 @@
 #' a time window of +-`tolerance$time` around each point: every step whose
 #' period `[time_start, time_end)` overlaps the window is a candidate. The
 #' spatial tolerances (`lat`/`lon` in degrees, or `x`/`y` in grid units)
-#' widen the region read from each file.
+#' widen the region read from each file. `tolerance$km` gives the spatial
+#' window as a radius in km instead (converted to degrees at the latitude
+#' of each point).
 #'
 #' `plan <- plan_requests(points, catalog, ds, method = "mean")` keeps all
 #' candidate steps of a point (values are averaged later). With the default
@@ -34,6 +37,10 @@
 #' [extract_values()] can take the next nearest step when the nearest one
 #' has no value at the point (clouds, ice). All those files are read.
 #'
+#' `plan <- plan_requests(points, catalog, ds, method = "gauss", sigma_km = 10)`
+#' plans a Gaussian average (see [add_remote()]): like `"mean"`, with a
+#' window of radius `tolerance$km`, by default 3 * `sigma_km`.
+#'
 #' @param points Unique points: a data frame with `point_id`, `lat`, `lon`
 #'   and `time` (POSIXct), as made from the metadata.
 #' @param catalog Catalog from [list_times()].
@@ -41,9 +48,11 @@
 #' @param tolerance Named list of half-widths, e.g.
 #'   `list(lat = 0.25, lon = 0.25, time = "5 days")`. Missing axes use
 #'   `ds$default_tolerance`, otherwise 0.
-#' @param method `"closest"`, `"mean"` or `"median"`.
+#' @param method `"closest"`, `"mean"`, `"median"` or `"gauss"`.
 #' @param fallback For `"closest"`: also read the other steps in the time
 #'   window, in order of closeness, when the nearest has no value.
+#' @param sigma_km For `"gauss"`: standard deviation of the Gaussian
+#'   weights in km.
 #'
 #' @return A `dd_plan` list with
 #'   * `assign`: one row per point and candidate step: `point_id`,
@@ -76,8 +85,8 @@
 #' # Region to read from each file:
 #' plan$files
 plan_requests <- function(points, catalog, ds, tolerance = NULL,
-                          method = c("closest", "mean", "median"),
-                          fallback = FALSE) {
+                          method = c("closest", "mean", "median", "gauss"),
+                          fallback = FALSE, sigma_km = NULL) {
   method <- rlang::arg_match(method)
   if (!rlang::is_bool(fallback)) {
     cli::cli_abort("{.arg fallback} must be {.code TRUE} or {.code FALSE}.")
@@ -89,7 +98,9 @@ plan_requests <- function(points, catalog, ds, tolerance = NULL,
              names(catalog))) {
     cli::cli_abort("{.arg catalog} must come from {.fn list_times}.")
   }
-  tol <- resolve_tolerance(tolerance, ds)
+  sigma_km <- check_sigma(sigma_km, method)
+  tol <- resolve_tolerance(tolerance, ds, sigma_km)
+  if (!is.null(sigma_km)) warn_short_window(tol$km, sigma_km)
 
   assign <- assign_steps(points, catalog, tol$time, method)
   read <- (assign$selected | fallback) & !is.na(assign$step)
@@ -189,14 +200,16 @@ file_regions <- function(points, used, catalog, ds, tol) {
   rows <- lapply(steps, function(st) {
     ids <- used$point_id[used$step == st]
     p <- points[match(ids, points$point_id), , drop = FALSE]
+    hw <- point_halfwidths(tol, p$lat, projected, p$lon, ds[["crs"]])
     region <- if (projected) {
-      c(x_min = min(p$x) - tol$x, x_max = max(p$x) + tol$x,
-        y_min = min(p$y) - tol$y, y_max = max(p$y) + tol$y)
+      c(x_min = min(p$x - hw$x), x_max = max(p$x + hw$x),
+        y_min = min(p$y - hw$y), y_max = max(p$y + hw$y))
     } else {
-      lw <- lon_cover(p$lon, tol$lon)
+      # A km window is wider in longitude towards the pole: use the widest.
+      lw <- lon_cover(p$lon, max(hw$x))
       c(lon_min = lw[1], lon_max = lw[2],
-        lat_min = max(-90, min(p$lat) - tol$lat),
-        lat_max = min(90, max(p$lat) + tol$lat))
+        lat_min = max(-90, min(p$lat - hw$y)),
+        lat_max = min(90, max(p$lat + hw$y)))
     }
     tibble::as_tibble(c(list(step = st, file_id = catalog$file_id[st],
                              n_points = length(ids)), as.list(region)))

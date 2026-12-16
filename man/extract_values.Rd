@@ -25,7 +25,8 @@ A \code{dd_extract} list with
 \code{"fetch_error"}), \code{n_files} (files that gave a value),
 \code{n_files_planned} (files in the time window; \code{n_files < n_files_planned} means part of the window is missing, e.g. a failed
 file or clouds), \code{n_cells} (cells with a value in the window of
-the files used), \code{sd} (spread of those cells, mean/median only),
+the files used), \code{sd} (spread of those cells, mean/median/gauss;
+weighted for gauss), \code{n_eff} (gauss: effective number of cells),
 \code{dist_km} (point to the cell used, or to the mean position of the
 cells) and \code{dt_days} (time distance of the file used, mean over
 files for mean/median);
@@ -44,8 +45,9 @@ file was read.
 points assigned to it (\code{\link[=match_points]{match_points()}}) and combines the files of each
 point by \code{plan$method}: \code{"closest"} uses the nearest file in time (with
 \code{plan_requests(fallback = TRUE)}: the nearest one that has a value at the
-point); \code{"mean"} and \code{"median"} pool the valid cells of all files in the
-time window.
+point); \code{"mean"}, \code{"median"} and \code{"gauss"} pool the valid cells of all
+files in the time window (\code{"gauss"}: weighted by distance, files of the
+window weigh the same).
 
 \code{ex <- extract_values(plan, points, ds, vars = vars)} extracts only
 \code{vars} (default: all variables of \code{ds}).

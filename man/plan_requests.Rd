@@ -9,8 +9,9 @@ plan_requests(
   catalog,
   ds,
   tolerance = NULL,
-  method = c("closest", "mean", "median"),
-  fallback = FALSE
+  method = c("closest", "mean", "median", "gauss"),
+  fallback = FALSE,
+  sigma_km = NULL
 )
 }
 \arguments{
@@ -25,10 +26,13 @@ and \code{time} (POSIXct), as made from the metadata.}
 \code{list(lat = 0.25, lon = 0.25, time = "5 days")}. Missing axes use
 \code{ds$default_tolerance}, otherwise 0.}
 
-\item{method}{\code{"closest"}, \code{"mean"} or \code{"median"}.}
+\item{method}{\code{"closest"}, \code{"mean"}, \code{"median"} or \code{"gauss"}.}
 
 \item{fallback}{For \code{"closest"}: also read the other steps in the time
 window, in order of closeness, when the nearest has no value.}
+
+\item{sigma_km}{For \code{"gauss"}: standard deviation of the Gaussian
+weights in km.}
 }
 \value{
 A \code{dd_plan} list with
@@ -58,7 +62,9 @@ point's time, using the dataset's default tolerances.
 a time window of +-\code{tolerance$time} around each point: every step whose
 period \verb{[time_start, time_end)} overlaps the window is a candidate. The
 spatial tolerances (\code{lat}/\code{lon} in degrees, or \code{x}/\code{y} in grid units)
-widen the region read from each file.
+widen the region read from each file. \code{tolerance$km} gives the spatial
+window as a radius in km instead (converted to degrees at the latitude
+of each point).
 
 \code{plan <- plan_requests(points, catalog, ds, method = "mean")} keeps all
 candidate steps of a point (values are averaged later). With the default
@@ -71,6 +77,10 @@ earlier step.
 only) also plans the other steps in the time window, so that
 \code{\link[=extract_values]{extract_values()}} can take the next nearest step when the nearest one
 has no value at the point (clouds, ice). All those files are read.
+
+\code{plan <- plan_requests(points, catalog, ds, method = "gauss", sigma_km = 10)}
+plans a Gaussian average (see \code{\link[=add_remote]{add_remote()}}): like \code{"mean"}, with a
+window of radius \code{tolerance$km}, by default 3 * \code{sigma_km}.
 }
 \section{Syntax}{
 
@@ -79,6 +89,7 @@ has no value at the point (clouds, ice). All those files are read.
 plan <- plan_requests(points, catalog, ds, tolerance = tolerance)
 plan <- plan_requests(points, catalog, ds, method = "mean")
 plan <- plan_requests(points, catalog, ds, fallback = TRUE)
+plan <- plan_requests(points, catalog, ds, method = "gauss", sigma_km = 10)
 }\if{html}{\out{</div>}}
 }
 

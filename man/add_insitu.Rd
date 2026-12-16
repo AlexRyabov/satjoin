@@ -12,7 +12,8 @@ add_insitu(
   by = c(lat = "lat", lon = "lon", time = "date"),
   by_data = by,
   tolerance = list(km = 10, time = "1 day", depth = 0),
-  method = c("closest", "mean", "median"),
+  method = c("closest", "mean", "median", "gauss"),
+  sigma_km = NULL,
   stats = FALSE,
   names = NULL,
   return = c("data", "both")
@@ -35,9 +36,14 @@ named in \code{by_data}.}
 (\code{lat}, \code{lon}, \code{time}, optional \code{depth}, \code{profile}).}
 
 \item{tolerance}{Named list with \code{km}, \code{time} (\code{"1 day"} or a number of
-days) and \code{depth} (m).}
+days) and \code{depth} (m). Missing entries: \code{km = 10} (gauss:
+3 * \code{sigma_km}), \code{time = "1 day"}, \code{depth = 0}.}
 
-\item{method}{\code{"closest"}, \code{"mean"} or \code{"median"} (the depth step).}
+\item{method}{\code{"closest"}, \code{"mean"} or \code{"median"} (the depth step), or
+\code{"gauss"} (all profiles in the window, weighted by distance).}
+
+\item{sigma_km}{For \code{method = "gauss"}: standard deviation of the
+Gaussian weights, in km.}
 
 \item{stats}{Add the columns \verb{_n}, \verb{_dist_km}, \verb{_dt_days} and \verb{_sd}.}
 
@@ -80,9 +86,21 @@ the depth window (\code{"median"} is also available). Missing entries keep
 their defaults (\code{km = 10}, \code{time = "1 day"}, \code{depth = 0}). Unlike
 \code{\link[=add_remote]{add_remote()}}, the spatial window is in km, not in degrees.
 
+\code{meta <- add_insitu(meta, data, alias, ..., method = "gauss", sigma_km = 10)} averages \emph{all} profiles within \code{tolerance$km} (default
+3 * \code{sigma_km}) and \code{tolerance$time}, instead of taking the nearest one.
+Each profile is weighted by \verb{exp(-d^2 / (2 sigma^2))} of its distance
+\code{d} (km) to the sample; profiles in the time window weigh the same. Each
+profile contributes the mean of its levels selected as for \code{"mean"} (see
+\emph{Depth}; without a sample depth all levels), so a cast with many levels
+does not weigh more than one with few. The match table then has one row
+per profile used, with its weight in \code{weight}; with \code{stats = TRUE}, \verb{_n}
+is the number of profiles, \verb{_sd} their weighted spread and \verb{_neff} the
+effective number of profiles \verb{(sum w)^2 / sum w^2}.
+
 \code{meta <- add_insitu(meta, data, alias, ..., stats = TRUE)} also adds
 \verb{_n} (number of levels used), \verb{_dist_km} and \verb{_dt_days} (distance to the
-profile) and, for mean/median, \verb{_sd}.
+profile) and, for mean/median, \verb{_sd} (gauss: \verb{_n} profiles, weighted
+\verb{_sd} and \verb{_neff}).
 
 \code{meta <- add_insitu(meta, data, alias, vars, ..., names = names)} names
 the new columns \code{names}: one column name per variable, in the order of
@@ -103,6 +121,8 @@ Calling \code{add_insitu()} again with the same alias replaces its columns.
 meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)
 meta <- add_insitu(meta, data, alias, ..., tolerance = tolerance,
                    method = "mean")
+meta <- add_insitu(meta, data, alias, ..., method = "gauss",
+                   sigma_km = 10)
 meta <- add_insitu(meta, data, alias, ..., stats = TRUE)
 meta <- add_insitu(meta, data, alias, vars, ..., names = names)
 res  <- add_insitu(meta, data, alias, ..., return = "both")
@@ -136,7 +156,8 @@ One row per row of \code{meta} and variable: \code{row_id}, \code{alias}, \code{
 \code{sat_depth} (the profile and level(s) used), \code{dist_km}, \code{dlat}, \code{dlon},
 \code{dt_days}, \code{ddepth} (profile minus sample), \code{value}, \code{n_cells} (levels
 in the depth window), \code{n_na}, \code{status} (\code{ok}, \code{no_profile}, \code{all_na},
-\code{invalid_input}), \code{note} and \code{used}.
+\code{invalid_input}), \code{note} and \code{used}. With \code{method = "gauss"}: one row
+per row of \code{meta}, variable and profile in the window, plus \code{weight}.
 }
 
 \examples{

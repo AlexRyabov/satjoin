@@ -152,15 +152,23 @@ check_match <- function(x, alias = NULL, max_dist_km = NULL,
   # Spatial window: the cells used have their centre within the tolerance
   # or contain the point, so |dlat|, |dlon| <= max(tol, cell / 2).
   res <- info$res
-  if (!is.null(res) && isFALSE(info$projected)) {
+  if (!is.null(res) && isFALSE(info$projected) &&
+      is.null(info$tolerance$km)) {
     lim_lon <- max(info$tolerance$lon %||% 0, res[1] / 2) + 1e-6 * res[1]
     lim_lat <- max(info$tolerance$lat %||% 0, res[2] / 2) + 1e-6 * res[2]
     flag(abs(used$dlon) > lim_lon | abs(used$dlat) > lim_lat,
          "outside_space_window")
   }
-  # add_insitu(): window in km (great-circle distance to the profile).
+  # Window in km: add_insitu() (distance to the profile) or add_remote()
+  # (cells within km of the point, or the cell containing it).
   if (!is.null(info$tolerance$km)) {
-    flag(used$dist_km > info$tolerance$km + 1e-6, "outside_space_window")
+    lim_km <- info$tolerance$km
+    if (!is.null(res)) {
+      half_cell <- if (isTRUE(info$projected)) sqrt(sum(res^2)) / 2000 else
+        sqrt(sum(res^2)) / 2 * km_per_degree
+      lim_km <- max(lim_km, half_cell)
+    }
+    flag(used$dist_km > lim_km + 1e-6, "outside_space_window")
   }
   if (!is.null(info$valid_range)) {
     lo <- hi <- rep(NA_real_, nrow(used))

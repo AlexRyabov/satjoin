@@ -11,6 +11,8 @@
 #' meta <- add_insitu(meta, data, alias, vars, by = by, by_data = by_data)
 #' meta <- add_insitu(meta, data, alias, ..., tolerance = tolerance,
 #'                    method = "mean")
+#' meta <- add_insitu(meta, data, alias, ..., method = "gauss",
+#'                    sigma_km = 10)
 #' meta <- add_insitu(meta, data, alias, ..., stats = TRUE)
 #' meta <- add_insitu(meta, data, alias, vars, ..., names = names)
 #' res  <- add_insitu(meta, data, alias, ..., return = "both")
@@ -47,9 +49,22 @@
 #' their defaults (`km = 10`, `time = "1 day"`, `depth = 0`). Unlike
 #' [add_remote()], the spatial window is in km, not in degrees.
 #'
+#' `meta <- add_insitu(meta, data, alias, ..., method = "gauss",
+#' sigma_km = 10)` averages *all* profiles within `tolerance$km` (default
+#' 3 * `sigma_km`) and `tolerance$time`, instead of taking the nearest one.
+#' Each profile is weighted by `exp(-d^2 / (2 sigma^2))` of its distance
+#' `d` (km) to the sample; profiles in the time window weigh the same. Each
+#' profile contributes the mean of its levels selected as for `"mean"` (see
+#' *Depth*; without a sample depth all levels), so a cast with many levels
+#' does not weigh more than one with few. The match table then has one row
+#' per profile used, with its weight in `weight`; with `stats = TRUE`, `_n`
+#' is the number of profiles, `_sd` their weighted spread and `_neff` the
+#' effective number of profiles `(sum w)^2 / sum w^2`.
+#'
 #' `meta <- add_insitu(meta, data, alias, ..., stats = TRUE)` also adds
 #' `_n` (number of levels used), `_dist_km` and `_dt_days` (distance to the
-#' profile) and, for mean/median, `_sd`.
+#' profile) and, for mean/median, `_sd` (gauss: `_n` profiles, weighted
+#' `_sd` and `_neff`).
 #'
 #' `meta <- add_insitu(meta, data, alias, vars, ..., names = names)` names
 #' the new columns `names`: one column name per variable, in the order of
@@ -86,7 +101,8 @@
 #' `sat_depth` (the profile and level(s) used), `dist_km`, `dlat`, `dlon`,
 #' `dt_days`, `ddepth` (profile minus sample), `value`, `n_cells` (levels
 #' in the depth window), `n_na`, `status` (`ok`, `no_profile`, `all_na`,
-#' `invalid_input`), `note` and `used`.
+#' `invalid_input`), `note` and `used`. With `method = "gauss"`: one row
+#' per row of `meta`, variable and profile in the window, plus `weight`.
 #'
 #' @param meta A data frame with one row per sample.
 #' @param data A data frame with the values to add, one row per level.
@@ -98,8 +114,12 @@
 #' @param by_data Named character vector: standard axis = column of `data`
 #'   (`lat`, `lon`, `time`, optional `depth`, `profile`).
 #' @param tolerance Named list with `km`, `time` (`"1 day"` or a number of
-#'   days) and `depth` (m).
-#' @param method `"closest"`, `"mean"` or `"median"` (the depth step).
+#'   days) and `depth` (m). Missing entries: `km = 10` (gauss:
+#'   3 * `sigma_km`), `time = "1 day"`, `depth = 0`.
+#' @param method `"closest"`, `"mean"` or `"median"` (the depth step), or
+#'   `"gauss"` (all profiles in the window, weighted by distance).
+#' @param sigma_km For `method = "gauss"`: standard deviation of the
+#'   Gaussian weights, in km.
 #' @param stats Add the columns `_n`, `_dist_km`, `_dt_days` and `_sd`.
 #' @param names Names of the new columns: one per variable, in the order of
 #'   `vars`. Default `NULL`: `{alias}_{var}`, e.g. `CTD_temp`.
@@ -140,11 +160,15 @@ add_insitu <- function(meta, data, alias, vars = NULL,
                        by = c(lat = "lat", lon = "lon", time = "date"),
                        by_data = by,
                        tolerance = list(km = 10, time = "1 day", depth = 0),
-                       method = c("closest", "mean", "median"),
+                       method = c("closest", "mean", "median", "gauss"),
+                       sigma_km = NULL,
                        stats = FALSE, names = NULL,
                        return = c("data", "both")) {
   method <- rlang::arg_match(method)
   return <- rlang::arg_match(return)
+  sigma_km <- check_sigma(sigma_km, method)
+  # The default window is 10 km, or 3 * sigma_km for method "gauss".
+  if (missing(tolerance)) tolerance <- NULL
   if (!rlang::is_string(alias) || !nzchar(alias)) {
     cli::cli_abort("{.arg alias} must be a single non-empty string, e.g. \\
                     {.val CTD}.")
@@ -155,7 +179,7 @@ add_insitu <- function(meta, data, alias, vars = NULL,
   if (!is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame.")
   }
-  tol <- resolve_insitu_tolerance(tolerance)
+  tol <- resolve_insitu_tolerance(tolerance, sigma_km)
   d <- standardize_data(data, by_data)
   vars <- insitu_vars(data, vars, by_data)
   cols <- new_column_names(names, alias, vars, method, stats, by)
@@ -165,7 +189,8 @@ add_insitu <- function(meta, data, alias, vars = NULL,
   # Dates without a time (all at 00:00 UTC) stand for the whole day.
   t_ok <- std$time[std$input_ok]
   date_only <- length(t_ok) > 0 && all(as.numeric(t_ok) %% 86400 == 0)
-  values <- insitu_values(u$points, d, data, vars, tol, method, date_only)
+  res <- insitu_values(u$points, d, data, vars, tol, method, date_only)
+  values <- res$values
 
   all_matches <- attr(meta, "dd_match") %||% list()
   new_cols <- unlist(cols, use.names = FALSE)
@@ -181,11 +206,12 @@ add_insitu <- function(meta, data, alias, vars = NULL,
         meta[[cols$dt_days[var]]] <- vv$dt_days[k]
       } else {
         meta[[cols$sd[var]]] <- vv$sd[k]
+        if (method == "gauss") meta[[cols$neff[var]]] <- vv$n_eff[k]
       }
     }
   }
 
-  vals <- values
+  vals <- res$match
   vals$used <- vals$status == "ok"
   vals$n_used <- NULL
   vals$sd <- NULL
@@ -201,7 +227,8 @@ add_insitu <- function(meta, data, alias, vars = NULL,
 }
 
 # Windows of add_insitu(): list(km, time (days), depth (m)).
-resolve_insitu_tolerance <- function(tolerance, call = rlang::caller_env()) {
+resolve_insitu_tolerance <- function(tolerance, sigma_km = NULL,
+                                     call = rlang::caller_env()) {
   if (is.null(tolerance)) tolerance <- list()
   if (is.numeric(tolerance) && !is.null(names(tolerance))) {
     tolerance <- as.list(tolerance)
@@ -222,7 +249,8 @@ resolve_insitu_tolerance <- function(tolerance, call = rlang::caller_env()) {
              the spatial window is in km, not degrees."
     ), call = call)
   }
-  defaults <- list(km = 10, time = 1, depth = 0)
+  defaults <- list(km = if (is.null(sigma_km)) 10 else 3 * sigma_km,
+                   time = 1, depth = 0)
   out <- list()
   for (ax in names(defaults)) {
     val <- tolerance[[ax]] %||% defaults[[ax]]
@@ -237,6 +265,10 @@ resolve_insitu_tolerance <- function(tolerance, call = rlang::caller_env()) {
       }
       as.numeric(val)
     }
+  }
+  if (!is.null(sigma_km)) {
+    out$sigma_km <- sigma_km
+    warn_short_window(out$km, sigma_km)
   }
   out
 }
@@ -356,26 +388,41 @@ insitu_vars <- function(data, vars, by_data, call = rlang::caller_env()) {
   vars
 }
 
-# One row per point and variable with the match columns and value, n_used,
-# sd, status.
+# list(values = one row per point and variable: point_id, var, value,
+# n_used, sd, n_eff, dist_km, dt_days, status; match = the match rows: the
+# same rows for closest/mean/median, one row per profile for gauss).
 insitu_values <- function(points, d, data, vars, tol, method,
                           date_only = FALSE) {
   prof <- d$profiles
   rows <- d$rows
-  out <- vector("list", nrow(points))
+  vals <- vector("list", nrow(points))
+  match <- vector("list", nrow(points))
   for (i in seq_len(nrow(points))) {
     p <- points[i, , drop = FALSE]
-    out[[i]] <- insitu_point(p, prof, rows, data, vars, tol, method,
-                            date_only)
+    if (method == "gauss") {
+      g <- insitu_point_gauss(p, prof, rows, data, vars, tol, date_only)
+      g$values <- tibble::add_column(g$values, point_id = p$point_id,
+                                     .before = 1)
+      g$values$dist_km <- NA_real_
+      g$values$dt_days <- NA_real_
+      vals[[i]] <- g$values
+      match[[i]] <- g$match
+    } else {
+      m <- insitu_point(p, prof, rows, data, vars, tol, method, date_only)
+      match[[i]] <- m
+      vals[[i]] <- m[, c("point_id", "var", "value", "n_used", "sd",
+                         "dist_km", "dt_days", "status")]
+    }
   }
-  if (length(out) == 0) {
-    return(tibble::tibble(point_id = integer(), var = character(),
-                          method = character(), value = numeric(),
-                          n_used = integer(), sd = numeric(),
-                          dist_km = numeric(), dt_days = numeric(),
-                          status = character()))
+  if (length(vals) == 0) {
+    empty <- tibble::tibble(point_id = integer(), var = character(),
+                            method = character(), value = numeric(),
+                            n_used = integer(), sd = numeric(),
+                            dist_km = numeric(), dt_days = numeric(),
+                            status = character())
+    return(list(values = empty, match = empty))
   }
-  dplyr::bind_rows(out)
+  list(values = dplyr::bind_rows(vals), match = dplyr::bind_rows(match))
 }
 
 insitu_point <- function(p, prof, rows, data, vars, tol, method,
@@ -388,12 +435,7 @@ insitu_point <- function(p, prof, rows, data, vars, tol, method,
     base[[paste0("meta_", cl)]] <- p[[cl]]
   }
   dist <- haversine_km(p$lat, p$lon, prof$lat, prof$lon)
-  # Date-only samples: the time distance to the day [t, t + 1 day), 0 inside.
-  dt <- if (date_only) {
-    -interval_dt_days(prof$time, p$time, p$time + 86400)
-  } else {
-    (as.numeric(prof$time) - as.numeric(p$time)) / 86400
-  }
+  dt <- insitu_dt(p, prof, date_only)
   cand <- which(dist <= tol$km + 1e-9 & abs(dt) <= tol$time + 1e-9)
   na_time <- as.POSIXct(NA_real_, tz = "UTC")
   base$file_id <- NA_character_
@@ -501,4 +543,59 @@ insitu_levels <- function(p, lv, tol_depth, method) {
   if (length(k) == 0) k <- which(abs(dd) == min(abs(dd)))
   data.frame(row = lv$row[k], depth = dl[k], ddepth = dd[k],
              dmid = abs(dl[k] - (lo + hi) / 2))
+}
+
+# method "gauss": all profiles within the km and time windows. Each profile
+# gives the mean of its selected levels (see insitu_levels(); equal
+# weights), and the profiles are averaged with the Gaussian weight of their
+# distance, so the vertical resolution of a cast does not change its
+# weight. Returns list(values = one row per variable, match = one row per
+# profile and variable).
+insitu_point_gauss <- function(p, prof, rows, data, vars, tol,
+                               date_only = FALSE) {
+  base <- insitu_point(p, prof[0, , drop = FALSE], rows, data, vars, tol,
+                       "gauss", date_only)
+  dist <- haversine_km(p$lat, p$lon, prof$lat, prof$lon)
+  dt <- insitu_dt(p, prof, date_only)
+  cand <- which(dist <= tol$km + 1e-9 & abs(dt) <= tol$time + 1e-9)
+  if (length(cand) == 0) {
+    base$weight <- NA_real_
+    empty <- tibble::tibble(var = vars, value = NA_real_, n_used = 0L,
+                            sd = NA_real_, n_eff = NA_real_,
+                            status = "no_profile")
+    return(list(values = empty, match = base))
+  }
+  cand <- cand[order(round(dist[cand], 6), abs(dt[cand]), cand)]
+  match <- lapply(cand, function(j) {
+    # The mean of the selected levels of this profile, as for "mean".
+    m <- insitu_point(p, prof[j, , drop = FALSE], rows, data, vars, tol,
+                      "mean", date_only)
+    m$method <- "gauss"
+    m$weight <- gauss_weight(dist[j], tol$sigma_km)
+    m
+  })
+  match <- dplyr::bind_rows(match)
+  values <- lapply(vars, function(v) {
+    pm <- match[match$var == v & match$status == "ok", , drop = FALSE]
+    if (nrow(pm) == 0) {
+      return(tibble::tibble(var = v, value = NA_real_, n_used = 0L,
+                            sd = NA_real_, n_eff = NA_real_,
+                            status = "all_na"))
+    }
+    w <- pm$weight
+    tibble::tibble(var = v, value = sum(w * pm$value) / sum(w),
+                   n_used = nrow(pm), sd = weighted_sd(pm$value, w),
+                   n_eff = sum(w)^2 / sum(w^2), status = "ok")
+  })
+  list(values = dplyr::bind_rows(values), match = match)
+}
+
+# Signed time from the sample to each profile in days. Date-only samples:
+# the time distance to the day [t, t + 1 day), 0 inside.
+insitu_dt <- function(p, prof, date_only) {
+  if (date_only) {
+    -interval_dt_days(prof$time, p$time, p$time + 86400)
+  } else {
+    (as.numeric(prof$time) - as.numeric(p$time)) / 86400
+  }
 }

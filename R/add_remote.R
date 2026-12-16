@@ -9,6 +9,7 @@
 #' meta <- add_remote(meta, alias, vars, by = by)
 #' meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance,
 #'                  method = "mean")
+#' meta <- add_remote(meta, alias, ..., method = "gauss", sigma_km = 10)
 #' meta <- add_remote(meta, alias, ..., fallback = TRUE)
 #' meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)
 #' res  <- add_remote(meta, alias, ..., return = "both")
@@ -30,7 +31,29 @@
 #' method = "mean")` averages all valid cells within +-`tolerance` of each
 #' point, over all time steps in the window (`"median"` is also
 #' available). `tolerance` is a list of half-widths, e.g.
-#' `list(lat = 0.25, lon = 0.25, time = "5 days")`.
+#' `list(lat = 0.25, lon = 0.25, time = "5 days")`, or gives the spatial
+#' window as a radius in km, e.g. `list(km = 10, time = "5 days")`: then
+#' the cells within 10 km of the point are used (a circle, converted to
+#' degrees at the latitude of each point; on polar grids km * 1000 m). A
+#' window in degrees of longitude gets narrower towards the pole (1 degree
+#' is about 21 km at 79 N), a window in km does not. `km` cannot be
+#' combined with `lat`/`lon` (or `x`/`y`).
+#'
+#' `meta <- add_remote(meta, alias, ..., method = "gauss", sigma_km = 10)`
+#' averages the valid cells with Gaussian weights `exp(-d^2 / (2 sigma^2))`
+#' of their distance `d` to the point (km): value = sum(w * x) / sum(w).
+#' Only cells within `tolerance$km` are used, by default 3 * `sigma_km`
+#' (about 99% of the weight); a shorter window gives a warning. The download
+#' covers that window. Empty cells (clouds, ice, land) are left out and the
+#' weights of the others renormalised. Time steps and depth levels in the
+#' window weigh the same: their valid cells are pooled, each with its
+#' distance weight, so a clearer time step (more valid cells) contributes
+#' more than a cloudy one, as with `"mean"`. `_sd` is the weighted spread
+#' with normalised weights (divisor `sum w`, not `n - 1` as in `"mean"`). `sat_lat`/`sat_lon` are
+#' the weighted mean position, and `n_eff` = `(sum w)^2 / sum w^2` in the
+#' match table is the effective number of cells: small when most of the
+#' window is cloudy. When `sigma_km` is smaller than a grid cell the value
+#' is close to the nearest cell (warning).
 #'
 #' `meta <- add_remote(meta, alias, ..., fallback = TRUE)` (closest only)
 #' takes the next nearest time step in the window when the nearest one has
@@ -38,8 +61,9 @@
 #' window are then read.
 #'
 #' `meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)`
-#' also adds `_n` (number of cells used), `_sd` (mean/median) or `_dist_km`
-#' and `_dt_days` (closest), and names the new columns `names`: one column
+#' also adds `_n` (number of cells used), `_sd` (mean/median/gauss; weighted
+#' for gauss), `_neff` (gauss) or `_dist_km` and `_dt_days` (closest), and
+#' names the new columns `names`: one column
 #' name per variable, in the order of `vars`, e.g.
 #' `vars = c("analysed_st", "sea_ice_fraction"), names = c("sst", "ice_frac")`.
 #' The statistics columns get the same names plus `_n`, `_sd`, ...
@@ -93,12 +117,16 @@
 #' @param by Named character vector: standard axis = column of `meta`.
 #' @param tolerance Named list of half-widths per axis; missing axes use the
 #'   dataset's `default_tolerance`, otherwise 0. Time as `"5 days"` or a
-#'   number of days.
-#' @param method `"closest"`, `"mean"` or `"median"`.
+#'   number of days. `km`: spatial window as a radius in km instead of
+#'   `lat`/`lon`.
+#' @param method `"closest"`, `"mean"`, `"median"` or `"gauss"`.
+#' @param sigma_km For `method = "gauss"`: standard deviation of the
+#'   Gaussian weights, in km.
 #' @param fallback Closest only: use the next nearest time step when the
 #'   nearest has no value.
 #' @param quality Quality masking; see [match_points()].
-#' @param stats Add the columns `_n`, `_sd`, `_dist_km`, `_dt_days`.
+#' @param stats Add the columns `_n`, `_sd`, `_neff`, `_dist_km`,
+#'   `_dt_days` (depending on `method`).
 #' @param names Names of the new columns: one per variable, in the order of
 #'   `vars` (or of the dataset's variables when `vars` is `NULL`). Default
 #'   `NULL`: `{alias}_{var}`, e.g. `COPERN_ARC_SST_1D_analysed_st`.
@@ -136,16 +164,22 @@
 #' m <- get_match(meta2)
 #' m[, c("row_id", "file_id", "value", "n_cells", "status")]
 #' check_match(meta2)
+#' # Gaussian average with sigma 5 km (window 15 km):
+#' meta3 <- add_remote(meta, ds, by = by, method = "gauss", sigma_km = 5,
+#'                     stats = TRUE)
+#' meta3[, c("station", "MODIS_LOCAL_chlor_a", "MODIS_LOCAL_chlor_a_neff")]
 add_remote <- function(meta, alias, vars = NULL,
                      by = c(lat = "lat", lon = "lon", time = "date"),
                      tolerance = NULL,
-                     method = c("closest", "mean", "median"),
+                     method = c("closest", "mean", "median", "gauss"),
+                     sigma_km = NULL,
                      fallback = FALSE, quality = NULL, stats = FALSE,
                      names = NULL, refresh = FALSE,
                      dry_run = FALSE, return = c("data", "both"),
                      registry = NULL) {
   method <- rlang::arg_match(method)
   return <- rlang::arg_match(return)
+  sigma_km <- check_sigma(sigma_km, method)
   for (arg in c("stats", "dry_run", "fallback", "refresh")) {
     if (!rlang::is_bool(get(arg))) {
       cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.")
@@ -171,7 +205,7 @@ add_remote <- function(meta, alias, vars = NULL,
   all_matches <- attr(meta, "dd_match") %||% list()
   has_depth <- "depth" %in% names(ds[["dims"]])
   u <- unique_points(std, depth = has_depth)
-  tol <- resolve_tolerance(tolerance, ds)
+  tol <- resolve_tolerance(tolerance, ds, sigma_km)
   time_range <- NULL
   if (nrow(u$points) > 0) {
     time_range <- range(u$points$time) + c(-1, 1) * tol$time * 86400
@@ -179,7 +213,8 @@ add_remote <- function(meta, alias, vars = NULL,
   # No valid row: nothing to look up, skip the (possibly network) catalog.
   catalog <- if (is.null(time_range)) empty_catalog() else
     list_times(ds, time_range, refresh = refresh)
-  plan <- plan_requests(u$points, catalog, ds, tolerance, method, fallback)
+  plan <- plan_requests(u$points, catalog, ds, tolerance, method, fallback,
+                        sigma_km)
   if (dry_run) {
     cli::cli_inform(c(
       "i" = "{.strong {al}}: {nrow(meta)} row{?s}, {nrow(u$points)} unique \\
@@ -205,6 +240,7 @@ add_remote <- function(meta, alias, vars = NULL,
         meta[[cols$dt_days[var]]] <- vv$dt_days[k]
       } else {
         meta[[cols$sd[var]]] <- vv$sd[k]
+        if (method == "gauss") meta[[cols$neff[var]]] <- vv$n_eff[k]
       }
     }
   }
@@ -212,6 +248,7 @@ add_remote <- function(meta, alias, vars = NULL,
   match <- rows_match(ex$match, std, u, vars, al, method)
   attr(match, "dd_info") <- list(
     alias = al, method = method, tolerance = plan$tolerance,
+    sigma_km = sigma_km,
     valid_range = ds[["valid_range"]], units = ds[["units"]],
     columns = unname(cols$value[vars]), all_columns = new_cols,
     res = ex$res, projected = identical(spatial_axes(ds), c("x", "y")),
@@ -295,6 +332,7 @@ new_column_names <- function(names, alias, vars, method, stats, by,
       out$dt_days <- paste0(base, "_dt_days")
     } else {
       out$sd <- paste0(base, "_sd")
+      if (method == "gauss") out$neff <- paste0(base, "_neff")
     }
     out[-1] <- lapply(out[-1], function(x) stats::setNames(x, vars))
   }

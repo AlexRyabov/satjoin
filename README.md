@@ -59,8 +59,13 @@ Main arguments of `add_remote()`:
 
 - `by`: which columns of your table hold latitude, longitude, time and depth.
 - `tolerance`: half-width of the search window on each axis (degrees, days
-  as `"5 days"`, depth in m). Defaults come from the dataset registry.
-- `method`: `"closest"`, `"mean"` or `"median"` over the window.
+  as `"5 days"`, depth in m), or a radius in km instead of degrees:
+  `list(km = 10, time = "5 days")`. Defaults come from the dataset registry.
+- `method`: `"closest"`, `"mean"` or `"median"` over the window, or
+  `"gauss"` with `sigma_km = 10`: a mean weighted by
+  `exp(-d^2 / (2 sigma^2))` of the distance to the station, over the cells
+  within 3 sigma (time steps and depth levels weigh the same).
+  `add_insitu()` has the same option for profiles.
 - `fallback = TRUE`: with `closest`, use the next time step if the nearest
   one is empty (clouds, ice).
 - `dry_run = TRUE`: only show which files would be downloaded.

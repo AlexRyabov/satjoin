@@ -17,6 +17,7 @@ dd_unit_conversions <- list(
 #' m <- match_points(points, grid, ds, tolerance = tolerance)
 #' m <- match_points(points, grid, ds, method = "mean")
 #' m <- match_points(points, grid, ds, vars = vars, quality = quality)
+#' m <- match_points(points, grid, ds, method = "gauss", sigma_km = 10)
 #' ```
 #'
 #' @description
@@ -41,6 +42,11 @@ dd_unit_conversions <- list(
 #' `m <- match_points(points, grid, ds, vars = vars, quality = quality)`
 #' matches only `vars` and masks cells by a quality flag; see `quality`.
 #'
+#' `m <- match_points(points, grid, ds, method = "gauss", sigma_km = 10)`
+#' averages the cells with a value within `tolerance$km` (default
+#' 3 * `sigma_km`) with Gaussian weights `exp(-d^2 / (2 sigma_km^2))` of
+#' their distance `d` (km) to the point; see [add_remote()].
+#'
 #' For datasets with a depth axis the point depth (`depth`, or the interval
 #' `depth_min`..`depth_max`) selects depth levels within +-`tolerance$depth`;
 #' if no level is in the window the nearest level is used. Points without
@@ -53,9 +59,11 @@ dd_unit_conversions <- list(
 #' @param ds The dataset, from [get_dataset()] or [local_dataset()].
 #' @param tolerance Named list of half-widths, e.g.
 #'   `list(lat = 0.25, lon = 0.25)`; `x`/`y` in grid units for projected
-#'   grids, `depth` in metres. Missing axes use `ds$default_tolerance`,
-#'   otherwise 0.
-#' @param method `"closest"`, `"mean"` or `"median"`.
+#'   grids, `depth` in metres; or a radius in km, `list(km = 10)`. Missing
+#'   axes use `ds$default_tolerance`, otherwise 0.
+#' @param method `"closest"`, `"mean"`, `"median"` or `"gauss"`.
+#' @param sigma_km For `"gauss"`: standard deviation of the Gaussian
+#'   weights in km.
 #' @param vars Variables to match; defaults to all variables of `ds` that
 #'   are in `grid`.
 #' @param quality Quality masking. `NULL` (default) uses the registry field
@@ -71,7 +79,9 @@ dd_unit_conversions <- list(
 #'   `meta_time`, `sat_lat`, `sat_lon`, `dist_km`, `dlat`, `dlon`
 #'   (satellite minus point), `value`, `n_cells` (cells in the window),
 #'   `n_na` (empty cells), `n_flagged` (cells removed by the quality flag),
-#'   `status` (`"ok"`, `"all_na"` or `"out_of_grid"`) and `note`. Depth
+#'   `status` (`"ok"`, `"all_na"` or `"out_of_grid"`) and `note`;
+#'   `"gauss"` adds `n_eff`, the effective number of cells
+#'   `(sum w)^2 / sum w^2`. Depth
 #'   datasets add `meta_depth` (or `meta_depth_min`, `meta_depth_max`),
 #'   `sat_depth` and `ddepth`. Values are converted by the registry field
 #'   `units_convert`.
@@ -89,9 +99,11 @@ dd_unit_conversions <- list(
 #'                   method = "mean")
 #' m[, c("point_id", "value", "n_cells", "n_na", "dist_km", "status")]
 match_points <- function(points, grid, ds, tolerance = NULL,
-                         method = c("closest", "mean", "median"),
-                         vars = NULL, quality = NULL) {
+                         method = c("closest", "mean", "median",
+                                    "gauss"),
+                         vars = NULL, quality = NULL, sigma_km = NULL) {
   method <- rlang::arg_match(method)
+  sigma_km <- check_sigma(sigma_km, method)
   check_points(points)
   if (!inherits(grid, "dd_grid")) {
     cli::cli_abort("{.arg grid} must come from {.fn fetch_grid}.")
@@ -101,7 +113,8 @@ match_points <- function(points, grid, ds, tolerance = NULL,
   if (length(missing_vars) > 0) {
     cli::cli_abort("Variable {.val {missing_vars}} is not in {.arg grid}.")
   }
-  tol <- resolve_tolerance(tolerance, ds)
+  tol <- resolve_tolerance(tolerance, ds, sigma_km)
+  if (!is.null(sigma_km)) warn_short_window(tol$km, sigma_km)
   q <- resolve_quality(quality, ds, vars)
   flags <- vapply(q, function(x) x$flag, character(1))
   missing_flags <- setdiff(flags, grid$layer_var)
@@ -113,7 +126,7 @@ match_points <- function(points, grid, ds, tolerance = NULL,
     ))
   }
   cells <- grid_cells(points, grid, ds, tol, vars, q)
-  s <- summarise_cells(cells, points, vars, method)
+  s <- summarise_cells(cells, points, vars, method, tol$sigma_km)
   file_rows(s, points, grid$step, method, ds)
 }
 
@@ -132,8 +145,9 @@ match_points <- function(points, grid, ds, tolerance = NULL,
 #' points assigned to it ([match_points()]) and combines the files of each
 #' point by `plan$method`: `"closest"` uses the nearest file in time (with
 #' `plan_requests(fallback = TRUE)`: the nearest one that has a value at the
-#' point); `"mean"` and `"median"` pool the valid cells of all files in the
-#' time window.
+#' point); `"mean"`, `"median"` and `"gauss"` pool the valid cells of all
+#' files in the time window (`"gauss"`: weighted by distance, files of the
+#' window weigh the same).
 #'
 #' `ex <- extract_values(plan, points, ds, vars = vars)` extracts only
 #' `vars` (default: all variables of `ds`).
@@ -163,7 +177,8 @@ match_points <- function(points, grid, ds, tolerance = NULL,
 #'     `n_files_planned` (files in the time window; `n_files <
 #'     n_files_planned` means part of the window is missing, e.g. a failed
 #'     file or clouds), `n_cells` (cells with a value in the window of
-#'     the files used), `sd` (spread of those cells, mean/median only),
+#'     the files used), `sd` (spread of those cells, mean/median/gauss;
+#'     weighted for gauss), `n_eff` (gauss: effective number of cells),
 #'     `dist_km` (point to the cell used, or to the mean position of the
 #'     cells) and `dt_days` (time distance of the file used, mean over
 #'     files for mean/median);
@@ -206,6 +221,7 @@ extract_values <- function(plan, points, ds, vars = NULL, quality = NULL) {
   ds_fetch[["quality"]] <- q
   method <- plan$method
   tol <- plan$tolerance
+  sigma <- tol$sigma_km
   read <- plan$assign$selected | isTRUE(plan$fallback)
   sel <- plan$assign[read & !is.na(plan$assign$step), ]
   unplanned <- setdiff(sel$point_id, points$point_id)
@@ -234,16 +250,17 @@ extract_values <- function(plan, points, ds, vars = NULL, quality = NULL) {
       missing <- inherits(grid, "dd_missing_file")
       if (missing) not_found <- c(not_found, step$url) else
         errors <- c(errors, msg)
-      s <- summarise_cells(NULL, pts, vars, method)
+      s <- summarise_cells(NULL, pts, vars, method, sigma)
       s$status <- if (missing) "no_file" else "fetch_error"
       r <- file_rows(s, pts, step, method, ds)
       r$note <- msg
     } else {
       if (is.null(res) && length(grid$pieces) > 0) {
         res <- terra::res(grid$pieces[[1]])
+        if (!is.null(sigma)) warn_coarse_grid(sigma, res, ds)
       }
       cells <- grid_cells(pts, grid, ds, tol, vars, q)
-      s <- summarise_cells(cells, pts, vars, method)
+      s <- summarise_cells(cells, pts, vars, method, sigma)
       r <- file_rows(s, pts, step, method, ds)
       if (method != "closest" && !is.null(cells)) {
         pooled[[length(pooled) + 1]] <- cells[!is.na(cells$value), ]
@@ -255,7 +272,7 @@ extract_values <- function(plan, points, ds, vars = NULL, quality = NULL) {
   none <- plan$assign$point_id[is.na(plan$assign$step)]
   pts <- points[points$point_id %in% none, , drop = FALSE]
   if (nrow(pts) > 0) {
-    s <- summarise_cells(NULL, pts, vars, method)
+    s <- summarise_cells(NULL, pts, vars, method, sigma)
     s$status <- "no_file"
     r <- file_rows(s, pts, NULL, method, ds)
     rows[[length(rows) + 1]] <- tibble::add_column(r, step = NA_integer_,
@@ -263,7 +280,7 @@ extract_values <- function(plan, points, ds, vars = NULL, quality = NULL) {
   }
   if (length(rows) == 0) {
     # No points at all: an empty match table with the usual columns.
-    r <- file_rows(summarise_cells(NULL, points[0, ], vars, method),
+    r <- file_rows(summarise_cells(NULL, points[0, ], vars, method, sigma),
                    points[0, ], NULL, method, ds)
     rows <- list(tibble::add_column(r, step = integer(), .after = "method"))
   }
@@ -275,7 +292,7 @@ extract_values <- function(plan, points, ds, vars = NULL, quality = NULL) {
   match$rank <- a$rank[match(paste(match$point_id, match$step),
                              paste(a$point_id, a$step))]
   match$rank[is.na(match$step)] <- NA_integer_
-  comb <- combine_files(match, pooled, points, vars, method)
+  comb <- combine_files(match, pooled, points, vars, method, sigma)
   values <- comb$values
   match <- comb$match
   if (length(errors) > 0) {
@@ -371,14 +388,14 @@ grid_cells <- function(points, grid, ds, tol, vars, quality) {
     xy <- project_points(points$lon, points$lat, ds[["crs"]])
     px <- xy$x
     py <- xy$y
-    tx <- tol$x
-    ty <- tol$y
   } else {
     px <- points$lon
     py <- points$lat
-    tx <- tol$lon
-    ty <- tol$lat
   }
+  hw <- point_halfwidths(tol, points$lat, projected, points$lon,
+                         ds[["crs"]])
+  tx <- hw$x
+  ty <- hw$y
   levels <- point_levels(points, grid, tol$depth %||% 0)
   out <- list()
   for (r in grid$pieces) {
@@ -424,11 +441,18 @@ grid_cells <- function(points, grid, ds, tol, vars, quality) {
   }
   cells$dist_km <- haversine_km(points$lat[cells$i], points$lon[cells$i],
                                 cells$cell_lat, cells$cell_lon)
+  if (!is.null(tol$km)) {
+    # km window: a circle around the point (plus the containing cell).
+    cells <- cells[cells$contain | cells$dist_km <= tol$km + 1e-9, ,
+                   drop = FALSE]
+    if (nrow(cells) == 0) return(NULL)
+  }
   cells[, setdiff(names(cells), c("i", "cx", "cy"))]
 }
 
 # Cells of raster r around points (px, py) in grid units: those whose
-# centre is within +-(tx, ty) and the cell containing the point. Returns a
+# centre is within +-(tx, ty) (one value or one per point) and the cell
+# containing the point. Returns a
 # data frame: i (point index), cell, xc, yc (centre in grid units),
 # contain. Longitudes are compared on the circle for geographic grids.
 window_cells <- function(r, px, py, tx, ty, geographic) {
@@ -446,9 +470,13 @@ window_cells <- function(r, px, py, tx, ty, geographic) {
                                                res[1]) + 1))
   row_of <- function(y) pmin(nr, pmax(1, floor((e[["ymax"]] - y) /
                                                res[2]) + 1))
+  tx_all <- rep_len(tx, length(px))
+  ty_all <- rep_len(ty, length(px))
   rows <- lapply(seq_along(px), function(i) {
     x <- px[i]
     y <- py[i]
+    tx <- tx_all[i]
+    ty <- ty_all[i]
     if (is.na(x) || is.na(y) ||
         x + tx < e[["xmin"]] - ex || x - tx > e[["xmax"]] + ex ||
         y + ty < e[["ymin"]] - ey || y - ty > e[["ymax"]] + ey) {
@@ -522,7 +550,7 @@ flag_layer <- function(grid, flag, depth) {
 
 # Summary per point and variable: n_cells, n_na, n_flagged, n_used, value,
 # sat_lat, sat_lon, sat_depth, ddepth, status. `cells` may be NULL.
-summarise_cells <- function(cells, points, vars, method) {
+summarise_cells <- function(cells, points, vars, method, sigma_km = NULL) {
   base <- tibble::tibble(
     point_id = rep(points$point_id, each = length(vars)),
     var = rep(vars, times = nrow(points))
@@ -534,7 +562,7 @@ summarise_cells <- function(cells, points, vars, method) {
                             n_flagged = integer())
     pick <- tibble::tibble(point_id = integer(), var = character(),
                            value = numeric(), n_used = integer(),
-                           sd = numeric(),
+                           sd = numeric(), n_eff = numeric(),
                            sat_lat = numeric(), sat_lon = numeric(),
                            sat_depth = numeric(), ddepth = numeric())
   } else {
@@ -543,7 +571,7 @@ summarise_cells <- function(cells, points, vars, method) {
       n_cells = dplyr::n(), n_na = sum(.data$raw_na),
       n_flagged = sum(.data$flagged), .groups = "drop"
     )
-    pick <- pick_values(cells[!is.na(cells$value), ], method)
+    pick <- pick_values(cells[!is.na(cells$value), ], method, sigma_km)
   }
   out <- dplyr::left_join(base, stats, by = c("point_id", "var"))
   out <- dplyr::left_join(out, pick, by = c("point_id", "var"))
@@ -557,7 +585,7 @@ summarise_cells <- function(cells, points, vars, method) {
 }
 
 # Value per point and variable from the valid cells.
-pick_values <- function(used, method) {
+pick_values <- function(used, method, sigma_km = NULL) {
   if (method == "closest") {
     # Nearest depth, then level nearest the interval middle and shallower,
     # then the cell containing the point, then distance.
@@ -575,6 +603,20 @@ pick_values <- function(used, method) {
                           ddepth = p$ddepth, sd = NA_real_)
     return(dplyr::left_join(out, n, by = c("point_id", "var")))
   }
+  if (method == "gauss") {
+    used$w <- gauss_weight(used$dist_km, sigma_km)
+    return(dplyr::summarise(
+      dplyr::group_by(used, .data$point_id, .data$var),
+      sd = weighted_sd(.data$value, .data$w),
+      value = sum(.data$w * .data$value) / sum(.data$w),
+      n_used = dplyr::n(),
+      n_eff = sum(.data$w)^2 / sum(.data$w^2),
+      sat_lat = sum(.data$w * .data$cell_lat) / sum(.data$w),
+      sat_lon = weighted_mean_lon(.data$cell_lon, .data$w),
+      sat_depth = mean(.data$cell_depth), ddepth = mean(.data$ddepth),
+      .groups = "drop"
+    ))
+  }
   fun <- if (method == "mean") mean else stats::median
   dplyr::summarise(
     dplyr::group_by(used, .data$point_id, .data$var),
@@ -590,6 +632,38 @@ pick_values <- function(used, method) {
 # Mean of longitudes on the circle (around the first value), in -180..180.
 mean_lon <- function(lon) {
   lon_to_180(lon[1] + mean(lon_diff(lon[1], lon)))
+}
+
+weighted_mean_lon <- function(lon, w) {
+  lon_to_180(lon[1] + sum(w * lon_diff(lon[1], lon)) / sum(w))
+}
+
+# Weighted standard deviation with normalised weights: divisor sum(w), the
+# population form (stats::sd() of method "mean" divides by n - 1); NA for
+# a single value.
+weighted_sd <- function(x, w) {
+  if (length(x) < 2) return(NA_real_)
+  m <- sum(w * x) / sum(w)
+  sqrt(sum(w * (x - m)^2) / sum(w))
+}
+
+# A Gaussian narrower than a grid cell is nearly the value of the nearest
+# cell: say so once.
+warn_coarse_grid <- function(sigma_km, res, ds) {
+  cell_km <- if (identical(spatial_axes(ds), c("x", "y"))) {
+    max(res) / 1000
+  } else {
+    res[2] * km_per_degree
+  }
+  if (sigma_km < cell_km) {
+    cli::cli_warn(c(
+      "{.arg sigma_km} ({sigma_km} km) is smaller than the grid cell of \\
+       {.val {ds$alias}} (about {signif(cell_km, 2)} km).",
+      "i" = "The Gaussian average is then close to the value of the \\
+             nearest cell."
+    ))
+  }
+  invisible()
 }
 
 # Match-table rows of one file (step = one catalog row, NULL = no file).
@@ -632,6 +706,7 @@ file_rows <- function(s, points, step, method, ds) {
   out$n_cells <- s$n_cells
   out$n_na <- s$n_na
   out$n_flagged <- s$n_flagged
+  if (method == "gauss") out$n_eff <- s$n_eff %||% NA_real_
   out$status <- s$status
   out$note <- NA_character_
   out
@@ -640,7 +715,8 @@ file_rows <- function(s, points, step, method, ds) {
 # Final value per point and variable from the per-file match rows (and, for
 # mean/median, the pooled valid cells of all files). Also marks the rows
 # whose value was used (`match$used`). Returns list(values, match).
-combine_files <- function(match, pooled, points, vars, method) {
+combine_files <- function(match, pooled, points, vars, method,
+                          sigma_km = NULL) {
   ok <- match$status == "ok"
   key <- paste(match$point_id, match$var, sep = "\r")
   if (method == "closest") {
@@ -668,14 +744,16 @@ combine_files <- function(match, pooled, points, vars, method) {
     .groups = "drop"
   )
   st$sd <- NA_real_
+  st$n_eff <- NA_real_
   if (method != "closest") {
     cells <- dplyr::bind_rows(pooled)
     s <- summarise_cells(if (nrow(cells) > 0) cells else NULL, points, vars,
-                         method)
+                         method, sigma_km)
     k <- match(paste(st$point_id, st$var), paste(s$point_id, s$var))
     st$value <- s$value[k]
     st$n_cells <- s$n_used[k]
     st$sd <- s$sd[k]
+    if (method == "gauss") st$n_eff <- s$n_eff[k]
     p <- points[match(st$point_id, points$point_id), , drop = FALSE]
     st$dist_km <- haversine_km(p$lat, p$lon, s$sat_lat[k], s$sat_lon[k])
   }
@@ -687,6 +765,7 @@ combine_files <- function(match, pooled, points, vars, method) {
     n_cells = as.integer(dplyr::coalesce(st$n_cells, 0L)),
     sd = st$sd, dist_km = st$dist_km, dt_days = st$dt_days
   )
+  if (method == "gauss") values$n_eff <- st$n_eff
   list(values = values, match = match)
 }
 

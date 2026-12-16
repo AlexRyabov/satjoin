@@ -1,24 +1,5 @@
 # add_remote() end to end on local synthetic grids, and the QC helpers.
 
-local_add_setup <- function(env = parent.frame()) {
-  dir <- withr::local_tempdir(.local_envir = env)
-  starts <- c("2020-07-01", "2020-07-09", "2020-07-17")
-  paths <- make_test_grid(dir, starts)
-  ds <- local_dataset("TEST_LOCAL", path = dir, variables = "sst",
-                      valid_range = c(0, 840))
-  meta <- data.frame(
-    id = c("a", "b", "b2", "c", "bad", "d"),
-    Lat = c(79.25, 78.75, 78.75, 77.25, NA, 80.25),
-    Lon = c(2.25, -1.25, -1.25, 0.25, 1, 5.25),
-    Date = c("2020-07-03", "2020-07-12", "2020-07-12", "2019-01-01",
-             "2020-07-03", "2020-07-20"),
-    stringsAsFactors = FALSE
-  )
-  list(dir = dir, paths = paths, ds = ds, meta = meta,
-       by = c(lat = "Lat", lon = "Lon", time = "Date"),
-       days = day_number(starts))
-}
-
 test_that("add_remote adds columns in row order, NA where there is no data", {
   s <- local_add_setup()
   expect_warning(out <- add_remote(s$meta, s$ds, by = s$by), "Invalid")

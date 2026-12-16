@@ -9,9 +9,10 @@ match_points(
   grid,
   ds,
   tolerance = NULL,
-  method = c("closest", "mean", "median"),
+  method = c("closest", "mean", "median", "gauss"),
   vars = NULL,
-  quality = NULL
+  quality = NULL,
+  sigma_km = NULL
 )
 }
 \arguments{
@@ -25,10 +26,10 @@ match_points(
 
 \item{tolerance}{Named list of half-widths, e.g.
 \code{list(lat = 0.25, lon = 0.25)}; \code{x}/\code{y} in grid units for projected
-grids, \code{depth} in metres. Missing axes use \code{ds$default_tolerance},
-otherwise 0.}
+grids, \code{depth} in metres; or a radius in km, \code{list(km = 10)}. Missing
+axes use \code{ds$default_tolerance}, otherwise 0.}
 
-\item{method}{\code{"closest"}, \code{"mean"} or \code{"median"}.}
+\item{method}{\code{"closest"}, \code{"mean"}, \code{"median"} or \code{"gauss"}.}
 
 \item{vars}{Variables to match; defaults to all variables of \code{ds} that
 are in \code{grid}.}
@@ -38,6 +39,9 @@ are in \code{grid}.}
 \code{max} or missing count as \code{NA}. \code{list(sst = 2)} changes the threshold,
 \code{list(sst = list(flag = "qual_sst", max = 1))} sets flag and threshold,
 \code{FALSE} switches masking off. The flag variable must be in \code{grid}.}
+
+\item{sigma_km}{For \code{"gauss"}: standard deviation of the Gaussian
+weights in km.}
 }
 \value{
 A tibble (the match table of this file) with columns \code{point_id},
@@ -47,7 +51,9 @@ point time to the period, 0 inside), \code{meta_lat}, \code{meta_lon},
 \code{meta_time}, \code{sat_lat}, \code{sat_lon}, \code{dist_km}, \code{dlat}, \code{dlon}
 (satellite minus point), \code{value}, \code{n_cells} (cells in the window),
 \code{n_na} (empty cells), \code{n_flagged} (cells removed by the quality flag),
-\code{status} (\code{"ok"}, \code{"all_na"} or \code{"out_of_grid"}) and \code{note}. Depth
+\code{status} (\code{"ok"}, \code{"all_na"} or \code{"out_of_grid"}) and \code{note};
+\code{"gauss"} adds \code{n_eff}, the effective number of cells
+\verb{(sum w)^2 / sum w^2}. Depth
 datasets add \code{meta_depth} (or \code{meta_depth_min}, \code{meta_depth_max}),
 \code{sat_depth} and \code{ddepth}. Values are converted by the registry field
 \code{units_convert}.
@@ -74,6 +80,11 @@ then the mean position of those cells.
 \code{m <- match_points(points, grid, ds, vars = vars, quality = quality)}
 matches only \code{vars} and masks cells by a quality flag; see \code{quality}.
 
+\code{m <- match_points(points, grid, ds, method = "gauss", sigma_km = 10)}
+averages the cells with a value within \code{tolerance$km} (default
+3 * \code{sigma_km}) with Gaussian weights \verb{exp(-d^2 / (2 sigma_km^2))} of
+their distance \code{d} (km) to the point; see \code{\link[=add_remote]{add_remote()}}.
+
 For datasets with a depth axis the point depth (\code{depth}, or the interval
 \code{depth_min}..\code{depth_max}) selects depth levels within +-\code{tolerance$depth};
 if no level is in the window the nearest level is used. Points without
@@ -86,6 +97,7 @@ depth use the shallowest level.
 m <- match_points(points, grid, ds, tolerance = tolerance)
 m <- match_points(points, grid, ds, method = "mean")
 m <- match_points(points, grid, ds, vars = vars, quality = quality)
+m <- match_points(points, grid, ds, method = "gauss", sigma_km = 10)
 }\if{html}{\out{</div>}}
 }
 

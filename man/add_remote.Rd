@@ -10,7 +10,8 @@ add_remote(
   vars = NULL,
   by = c(lat = "lat", lon = "lon", time = "date"),
   tolerance = NULL,
-  method = c("closest", "mean", "median"),
+  method = c("closest", "mean", "median", "gauss"),
+  sigma_km = NULL,
   fallback = FALSE,
   quality = NULL,
   stats = FALSE,
@@ -33,16 +34,21 @@ a dataset object from \code{\link[=get_dataset]{get_dataset()}} or \code{\link[=
 
 \item{tolerance}{Named list of half-widths per axis; missing axes use the
 dataset's \code{default_tolerance}, otherwise 0. Time as \code{"5 days"} or a
-number of days.}
+number of days. \code{km}: spatial window as a radius in km instead of
+\code{lat}/\code{lon}.}
 
-\item{method}{\code{"closest"}, \code{"mean"} or \code{"median"}.}
+\item{method}{\code{"closest"}, \code{"mean"}, \code{"median"} or \code{"gauss"}.}
+
+\item{sigma_km}{For \code{method = "gauss"}: standard deviation of the
+Gaussian weights, in km.}
 
 \item{fallback}{Closest only: use the next nearest time step when the
 nearest has no value.}
 
 \item{quality}{Quality masking; see \code{\link[=match_points]{match_points()}}.}
 
-\item{stats}{Add the columns \verb{_n}, \verb{_sd}, \verb{_dist_km}, \verb{_dt_days}.}
+\item{stats}{Add the columns \verb{_n}, \verb{_sd}, \verb{_neff}, \verb{_dist_km},
+\verb{_dt_days} (depending on \code{method}).}
 
 \item{names}{Names of the new columns: one per variable, in the order of
 \code{vars} (or of the dataset's variables when \code{vars} is \code{NULL}). Default
@@ -82,7 +88,29 @@ reads the coordinates from the columns named in \code{by}, e.g.
 \code{meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance, method = "mean")} averages all valid cells within +-\code{tolerance} of each
 point, over all time steps in the window (\code{"median"} is also
 available). \code{tolerance} is a list of half-widths, e.g.
-\code{list(lat = 0.25, lon = 0.25, time = "5 days")}.
+\code{list(lat = 0.25, lon = 0.25, time = "5 days")}, or gives the spatial
+window as a radius in km, e.g. \code{list(km = 10, time = "5 days")}: then
+the cells within 10 km of the point are used (a circle, converted to
+degrees at the latitude of each point; on polar grids km * 1000 m). A
+window in degrees of longitude gets narrower towards the pole (1 degree
+is about 21 km at 79 N), a window in km does not. \code{km} cannot be
+combined with \code{lat}/\code{lon} (or \code{x}/\code{y}).
+
+\code{meta <- add_remote(meta, alias, ..., method = "gauss", sigma_km = 10)}
+averages the valid cells with Gaussian weights \verb{exp(-d^2 / (2 sigma^2))}
+of their distance \code{d} to the point (km): value = sum(w * x) / sum(w).
+Only cells within \code{tolerance$km} are used, by default 3 * \code{sigma_km}
+(about 99\% of the weight); a shorter window gives a warning. The download
+covers that window. Empty cells (clouds, ice, land) are left out and the
+weights of the others renormalised. Time steps and depth levels in the
+window weigh the same: their valid cells are pooled, each with its
+distance weight, so a clearer time step (more valid cells) contributes
+more than a cloudy one, as with \code{"mean"}. \verb{_sd} is the weighted spread
+with normalised weights (divisor \verb{sum w}, not \code{n - 1} as in \code{"mean"}). \code{sat_lat}/\code{sat_lon} are
+the weighted mean position, and \code{n_eff} = \verb{(sum w)^2 / sum w^2} in the
+match table is the effective number of cells: small when most of the
+window is cloudy. When \code{sigma_km} is smaller than a grid cell the value
+is close to the nearest cell (warning).
 
 \code{meta <- add_remote(meta, alias, ..., fallback = TRUE)} (closest only)
 takes the next nearest time step in the window when the nearest one has
@@ -90,8 +118,9 @@ no value at the point, e.g. chlorophyll under clouds. All steps in the
 window are then read.
 
 \code{meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)}
-also adds \verb{_n} (number of cells used), \verb{_sd} (mean/median) or \verb{_dist_km}
-and \verb{_dt_days} (closest), and names the new columns \code{names}: one column
+also adds \verb{_n} (number of cells used), \verb{_sd} (mean/median/gauss; weighted
+for gauss), \verb{_neff} (gauss) or \verb{_dist_km} and \verb{_dt_days} (closest), and
+names the new columns \code{names}: one column
 name per variable, in the order of \code{vars}, e.g.
 \verb{vars = c("analysed_st", "sea_ice_fraction"), names = c("sst", "ice_frac")}.
 The statistics columns get the same names plus \verb{_n}, \verb{_sd}, ...
@@ -116,6 +145,7 @@ replaces its columns instead of adding copies.
 meta <- add_remote(meta, alias, vars, by = by)
 meta <- add_remote(meta, alias, vars, by = by, tolerance = tolerance,
                  method = "mean")
+meta <- add_remote(meta, alias, ..., method = "gauss", sigma_km = 10)
 meta <- add_remote(meta, alias, ..., fallback = TRUE)
 meta <- add_remote(meta, alias, vars, ..., stats = TRUE, names = names)
 res  <- add_remote(meta, alias, ..., return = "both")
@@ -172,4 +202,8 @@ meta2
 m <- get_match(meta2)
 m[, c("row_id", "file_id", "value", "n_cells", "status")]
 check_match(meta2)
+# Gaussian average with sigma 5 km (window 15 km):
+meta3 <- add_remote(meta, ds, by = by, method = "gauss", sigma_km = 5,
+                    stats = TRUE)
+meta3[, c("station", "MODIS_LOCAL_chlor_a", "MODIS_LOCAL_chlor_a_neff")]
 }
