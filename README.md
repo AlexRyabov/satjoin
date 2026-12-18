@@ -100,7 +100,7 @@ pages of the providers (description, coverage, data access).
 | `COPERN_ARC_SIC_NRT_1D` | Copernicus Arctic sea ice concentration, near real time | [SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024/description) |
 | `COPERN_ARC_SIC_MY_1D` | Copernicus Arctic sea ice concentration, multi-year | [SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_AUTO_L4_MYNRT_011_024/description) |
 | `COPERN_ARC_SST_1D` | Copernicus Arctic sea and ice surface temperature (°C) | [SEAICE_ARC_PHY_CLIMATE_L4_MY_011_016](https://data.marine.copernicus.eu/product/SEAICE_ARC_PHY_CLIMATE_L4_MY_011_016/description) |
-| `COPERN_ARC_CHL_1D` | Copernicus Arctic chlorophyll-a L3, daily, 4 km | [OCEANCOLOUR_ARC_BGC_L3_MY_009_123](https://data.marine.copernicus.eu/product/OCEANCOLOUR_ARC_BGC_L3_MY_009_123/description) |
+| `COPERN_ARC_CHL_L3_1D` | Copernicus Arctic chlorophyll-a L3, daily, 4 km | [OCEANCOLOUR_ARC_BGC_L3_MY_009_123](https://data.marine.copernicus.eu/product/OCEANCOLOUR_ARC_BGC_L3_MY_009_123/description) |
 | `COPERN_ARC_BGC_MODEL_MY_1D` | Copernicus Arctic biogeochemistry **model** reanalysis | [ARCTIC_MULTIYEAR_BGC_002_005](https://data.marine.copernicus.eu/product/ARCTIC_MULTIYEAR_BGC_002_005/description) |
 
 Full descriptions (periods, time stamps, coverage) are in

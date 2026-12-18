@@ -142,7 +142,7 @@ cuts the Gaussian at one sigma (warning): the result is close to an
 | `ERDDAP_OCCCI_KD490_8D` | 4 km, 8-day | `median`, `km = 8`, `time = 0` | `closest` | `time = "4 days"` with averaging |
 | `ERDDAP_MODIS_AQUA_PAR_8D` | 4 km, 8-day | `closest` | `mean`, `km = 10`, `time = 0` | |
 | `NASA_MODIS_AQUA_PAR_8D` | 4 km, 8-day | `closest` | `mean`, `km = 10`, `time = 0` | |
-| `COPERN_ARC_CHL_1D` | ~4 km, daily L3 | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
+| `COPERN_ARC_CHL_L3_1D` | ~4 km, daily L3 | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
 | `ERDDAP_MODIS_AQUA_KD490_1D` | 4 km, daily | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
 | `ERDDAP_OCCCI_KD490_1D` | 4 km, daily | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
 | `COPERN_ARC_BGC_MODEL_MY_1D` | 0.25 deg, daily, model | `closest` | `gauss`, `sigma_km = 15` | |

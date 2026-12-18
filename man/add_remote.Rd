@@ -176,7 +176,7 @@ time stamp, default tolerance, coverage).\tabular{llll}{
    \code{COPERN_ARC_SIC_NRT_1D} \tab \code{sic} \tab Copernicus Arctic sea ice concentration, near real time, daily, 2024-11 onwards \tab \verb{method = "mean", tolerance = list(km = 4, time = 0)} \cr
    \code{COPERN_ARC_SIC_MY_1D} \tab \code{sic} \tab Copernicus Arctic sea ice concentration, multi-year, daily, 1 km, 2014-10 to 2024-10 \tab \verb{method = "mean", tolerance = list(km = 4, time = 0)} \cr
    \code{COPERN_ARC_SST_1D} \tab \code{analysed_st}, \code{sea_ice_fraction} \tab Copernicus Arctic sea and ice surface temperature (deg C) and ice fraction (\%), daily, 1982 onwards \tab \code{method = "closest"} \cr
-   \code{COPERN_ARC_CHL_1D} \tab \code{CHL} \tab Copernicus Arctic chlorophyll-a L3 (multi-sensor), daily, 4 km, 1997-09 onwards \tab \verb{method = "median", tolerance = list(km = 8, time = "1 day")} \cr
+   \code{COPERN_ARC_CHL_L3_1D} \tab \code{CHL} \tab Copernicus Arctic chlorophyll-a L3 (multi-sensor), daily, 4 km, 1997-09 onwards \tab \verb{method = "median", tolerance = list(km = 8, time = "1 day")} \cr
    \code{COPERN_ARC_BGC_MODEL_MY_1D} \tab \code{chl}, \code{phyc}, \code{nppv}, ... \tab MODEL, not observations: Copernicus Arctic biogeochemistry reanalysis, surface, daily, 0.25 deg, 2007-2022 \tab \code{method = "closest"} \cr
 }
 

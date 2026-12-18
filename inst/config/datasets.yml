@@ -313,8 +313,8 @@ COPERN_ARC_SST_1D:
   recommended: 'method = "closest"'
   description: Copernicus/DMI Arctic sea and sea ice surface temperature L4, multi-year reprocessed, daily, 0.05 degree, 58-90 N, 1982 onwards
 
-COPERN_ARC_CHL_1D:
-  renamed_from: [COPERN_ARC_CHL]   # old alias (2026-12-09); gives an error naming this one
+COPERN_ARC_CHL_L3_1D:
+  renamed_from: [COPERN_ARC_CHL, COPERN_ARC_CHL_1D]   # old aliases (2026-12-09, 2026-12-18); give an error naming this one
   source: copernicus
   product: OCEANCOLOUR_ARC_BGC_L3_MY_009_123
   dataset_id: cmems_obs-oc_arc_bgc-plankton_my_l3-multi-4km_P1D_202611

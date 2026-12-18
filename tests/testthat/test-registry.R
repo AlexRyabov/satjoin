@@ -233,6 +233,11 @@ test_that("the package registry names follow SERVER_..._PERIOD", {
   expect_true("MODIS_CHL" %in% old)
   expect_error(get_dataset("MODIS_CHL", reg),
                "ERDDAP_MODIS_AQUA_CHL_8D")
+  # L3 in the name since 2026-12-18; both former names point to it.
+  for (old_alias in c("COPERN_ARC_CHL_1D", "COPERN_ARC_CHL")) {
+    expect_error(get_dataset(old_alias, reg),
+                 "renamed to.*COPERN_ARC_CHL_L3_1D")
+  }
 })
 
 test_that("help of add_remote lists every registry alias", {

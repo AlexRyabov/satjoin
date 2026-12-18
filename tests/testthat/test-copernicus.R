@@ -264,7 +264,7 @@ C_TEST:
   expect_error(get_dataset("C_TEST"), "product")
   withr::local_options(satjoin.config = NULL)
   for (a in c("COPERN_ARC_SIC_NRT_1D", "COPERN_ARC_SIC_MY_1D", "COPERN_ARC_SST_1D",
-              "COPERN_ARC_CHL_1D", "COPERN_ARC_BGC_MODEL_MY_1D")) {
+              "COPERN_ARC_CHL_L3_1D", "COPERN_ARC_BGC_MODEL_MY_1D")) {
     ds <- get_dataset(a)
     expect_equal(ds$source, "copernicus")
     expect_true(nzchar(ds$product))

@@ -27,7 +27,7 @@ copernicus_cases <- list(
   list(alias = "COPERN_ARC_SIC_NRT_1D", date = "2025-03-10"),
   list(alias = "COPERN_ARC_SIC_MY_1D", date = "2020-03-10"),
   list(alias = "COPERN_ARC_SST_1D", date = "2020-07-07"),
-  list(alias = "COPERN_ARC_CHL_1D", date = "2020-06-20"),
+  list(alias = "COPERN_ARC_CHL_L3_1D", date = "2020-06-20"),
   list(alias = "COPERN_ARC_BGC_MODEL_MY_1D", date = "2020-06-20")
 )
 
@@ -50,7 +50,7 @@ test_that("Copernicus aliases: daily catalog, values = direct Zarr read", {
       copernicus_reference(ds, cat, var, pts$lat[i], pts$lon[i])
     }, numeric(1))
     expect_equal(got, ref, tolerance = 1e-6, label = case$alias)
-    if (case$alias != "COPERN_ARC_CHL_1D") {   # chlorophyll may be all cloud
+    if (case$alias != "COPERN_ARC_CHL_L3_1D") {   # chlorophyll may be all cloud
       expect_true(any(!is.na(got)), label = case$alias)
     }
     vr <- var_valid_range(ds$valid_range, var)
