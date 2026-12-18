@@ -655,10 +655,12 @@ warn_coarse_grid <- function(sigma_km, res, ds) {
   } else {
     res[2] * km_per_degree
   }
-  if (sigma_km < cell_km) {
+  # Below a third of a cell the next cells get weights under exp(-4.5),
+  # about 1%: the average is then the nearest cell.
+  if (sigma_km < cell_km / 3) {
     cli::cli_warn(c(
-      "{.arg sigma_km} ({sigma_km} km) is smaller than the grid cell of \\
-       {.val {ds$alias}} (about {signif(cell_km, 2)} km).",
+      "{.arg sigma_km} ({sigma_km} km) is smaller than a third of the grid \\
+       cell of {.val {ds$alias}} (about {signif(cell_km, 2)} km).",
       "i" = "The Gaussian average is then close to the value of the \\
              nearest cell."
     ))

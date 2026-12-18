@@ -116,7 +116,7 @@ test_that("add_remote gauss: download covers 3 sigma, stats, match, QC", {
   expect_warning(
     res <- add_remote(meta, s$ds, by = s$by, method = "gauss",
                       sigma_km = 10, stats = TRUE, return = "both"),
-    "smaller than the grid cell"
+    "a third of the grid"
   )
   out <- res$data
   expect_true(all(c("TEST_LOCAL_sst", "TEST_LOCAL_sst_n", "TEST_LOCAL_sst_sd",

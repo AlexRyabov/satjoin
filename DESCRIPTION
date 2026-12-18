@@ -34,9 +34,12 @@ Imports:
     yaml
 Suggests:
     httptest2,
+    knitr,
     ncdf4,
+    rmarkdown,
     testthat (>= 3.0.0),
     withr,
     writexl
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

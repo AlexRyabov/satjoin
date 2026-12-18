@@ -41,13 +41,15 @@ options(satjoin.cache = "C:/data/satjoin_cache")   # an existing local folder!!
 
 meta <- read_metadata("samples_fram.xlsx")              # your data, which should include date, Latitude, Longitude 
 
-meta <- meta |>
-  add_remote("UB_AMSR_ASI_SIC_1D",              # sea ice concentration
-           by = c(lat = "Latitude", lon = "Longitude", time = "date")) |>
-  add_remote("ERDDAP_OCCCI_CHL_8D",                  # chlorophyll-a
-           by = c(lat = "Latitude", lon = "Longitude", time = "date"),
-           tolerance = list(lat = 0.1, lon = 0.3, time = "4 days"),
-           method = "mean")
+# sea ice concentration
+meta <- add_remote(meta, "UB_AMSR_ASI_SIC_1D",
+                   by = c(lat = "Latitude", lon = "Longitude", time = "date"))
+
+# chlorophyll-a
+meta <- add_remote(meta, "ERDDAP_OCCCI_CHL_8D",
+                   by = c(lat = "Latitude", lon = "Longitude", time = "date"),
+                   tolerance = list(lat = 0.1, lon = 0.3, time = "4 days"),
+                   method = "mean")
 ```
 
 Each call returns the input table with the same rows in the same order and new
@@ -69,6 +71,11 @@ Main arguments of `add_remote()`:
 - `fallback = TRUE`: with `closest`, use the next time step if the nearest
   one is empty (clouds, ice).
 - `dry_run = TRUE`: only show which files would be downloaded.
+
+Which window and method suit which dataset: `list_datasets()$recommended`
+gives a starting point for every alias, and the vignette
+`vignette("matching-windows")` explains the choices (install with
+`build_vignettes = TRUE` to have it locally).
 
 ## Datasets
 

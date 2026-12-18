@@ -11,7 +11,9 @@ list_datasets(registry = load_datasets())
 }
 \value{
 A data frame with one row per alias and columns \code{alias}, \code{source},
-\code{dataset_id}, \code{variables} (comma-separated) and \code{description}.
+\code{dataset_id}, \code{variables} (comma-separated), \code{description} and
+\code{recommended} (suggested \code{\link[=add_remote]{add_remote()}} arguments as R code; reasons in
+\code{vignette("matching-windows")}).
 }
 \description{
 \code{tab <- list_datasets()} returns a table of all aliases in the
@@ -33,4 +35,6 @@ tab <- list_datasets()
 tab[, c("alias", "source")]
 # All ERDDAP datasets:
 tab$alias[tab$source == "erddap"]
+# Suggested window and method of each alias:
+tab[, c("alias", "recommended")]
 }

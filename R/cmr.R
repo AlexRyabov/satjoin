@@ -226,6 +226,28 @@ cmr_crops <- function(dir, file_id) {
 # and redirects back with a session cookie; the archive then redirects to
 # the file. Redirects are followed here, one by one, so the password never
 # goes to another host.
+# Earthdata Login accepted the password but refused the application: it
+# redirects back with `error` and `error_msg` (unencoded spaces, e.g. a
+# licence the profile has not agreed to). Stops with that message.
+earthdata_login_error <- function(location, url) {
+  if (!grepl("[?&]error=", location)) return(invisible())
+  field <- function(name) {
+    m <- regmatches(location, regexpr(paste0("[?&]", name, "=[^&]*"),
+                                      location))
+    if (length(m) == 0) return(NA_character_)
+    utils::URLdecode(gsub("+", " ", sub("^[?&][^=]*=", "", m), fixed = TRUE))
+  }
+  msg <- field("error_msg")
+  cli::cli_abort(c(
+    "Earthdata Login refused access: {field(\"error\")}.",
+    "x" = if (!is.na(msg)) "{msg}",
+    "i" = "Fix this in your profile at \\
+           {.url https://urs.earthdata.nasa.gov/profile} (for OB.DAAC, \\
+           agree to the licences it names, e.g. MERIS and Sentinel EULA).",
+    "i" = "URL: {.url {url}}"
+  ), class = c("dd_auth_error", "dd_http_error"), call = NULL)
+}
+
 earthdata_download <- function(url, dest, fetch = TRUE) {
   login <- earthdata_credentials()
   dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
@@ -257,7 +279,13 @@ earthdata_download <- function(url, dest, fetch = TRUE) {
     if (status >= 300 && status < 400) {
       location <- httr2::resp_header(resp, "Location")
       if (is.null(location)) break
-      current <- httr2::url_modify_relative(current, location)
+      if (on_login) earthdata_login_error(location, url)
+      # Servers may send raw spaces in a Location, which curl rejects.
+      location <- gsub(" ", "%20", location, fixed = TRUE)
+      # An absolute Location is used as sent: re-encoding the query would
+      # break signed download links (CloudFront answers 403).
+      current <- if (grepl("^https?://", location)) location else
+        httr2::url_modify_relative(current, location)
       next
     }
     if (status %in% c(401, 403)) {
@@ -268,9 +296,10 @@ earthdata_download <- function(url, dest, fetch = TRUE) {
                {.envvar EARTHDATA_PASSWORD} in {.file ~/.Renviron}, and \\
                that the OB.DAAC application is authorised in your \\
                Earthdata profile.",
-        "i" = "URL: {.url {url}}"
-      ), class = c("dd_http_error", if (fetch) "dd_fetch_error"),
-      call = NULL)
+        "i" = "URL: {.url {url}}",
+        "i" = "Stopped at the first refused file: Earthdata locks the \\
+               profile after repeated failed logins."
+      ), class = c("dd_auth_error", "dd_http_error"), call = NULL)
     }
     if (status >= 400) earthdata_status_abort(status, url, fetch)
     if (!isTRUE(file.rename(tmp, dest)) &&

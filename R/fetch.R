@@ -115,7 +115,7 @@ read_layers <- function(path, vars, ds, layer = NA) {
     r
   })
   layer_var <- rep(vars, vapply(layers, terra::nlyr, numeric(1)))
-  r <- xy_to_metres(terra::rast(layers), ds)
+  r <- drop_categories(xy_to_metres(terra::rast(layers), ds))
   names(r) <- make.unique(layer_var)
   list(raster = r, layer_var = layer_var, layer_depth = layer_depth)
 }
@@ -138,9 +138,21 @@ xy_to_metres <- function(r, ds) {
 new_grid <- function(pieces, step, alias, layer_var,
                      layer_depth = rep(NA_real_, length(layer_var))) {
   stopifnot(length(layer_var) == length(layer_depth))
+  pieces <- lapply(pieces, drop_categories)
   structure(list(pieces = pieces, step = step, alias = alias,
                  layer_var = layer_var, layer_depth = layer_depth),
             class = "dd_grid")
+}
+
+# terra (>= 1.9) reads NetCDF variables with `flag_values` and
+# `flag_meanings` (e.g. sea ice concentration with land and pole-hole
+# flags) as categorical rasters; their values then come back as labels or
+# NA. The grid values are always the stored numbers.
+drop_categories <- function(r) {
+  if (inherits(r, "SpatRaster") && any(terra::is.factor(r))) {
+    levels(r) <- NULL
+  }
+  r
 }
 
 # Depth of each layer of a NetCDF variable; terra names the layers

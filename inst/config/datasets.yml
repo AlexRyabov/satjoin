@@ -45,6 +45,9 @@
 #                  (after units_convert); values outside are flagged by
 #                  check_match()
 #   units          one unit, or {variable: unit}
+#   recommended    add_remote() arguments suggested for this dataset, as R
+#                  code (e.g. 'method = "median", tolerance = list(km = 8)');
+#                  shown by list_datasets(); see vignette("matching-windows")
 #   xy_units    m (default) or km: units of projected x/y axes in the files;
 #               km axes are converted to metres, so crs and tolerances are
 #               in metres
@@ -70,6 +73,7 @@ ERDDAP_MUR_SST_1D:
   default_tolerance: {lat: 0.01, lon: 0.01, time: 0.5 days}
   valid_range: [-2, 40]
   units: degree_C
+  recommended: 'method = "gauss", sigma_km = 5, tolerance = list(time = 0)'
   description: MUR SST L4 v4.1, daily, 0.01 degree
 
 ERDDAP_MODIS_AQUA_CHL_8D:
@@ -86,6 +90,7 @@ ERDDAP_MODIS_AQUA_CHL_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0, 100]
   units: mg m-3
+  recommended: 'method = "median", tolerance = list(km = 8, time = 0)'
   description: MODIS Aqua chlorophyll-a R2022 SQ, 8-day composite, 4 km, 2002-07 onwards; fixed NASA 8-day periods from 1 January (1-8, 9-16 Jan, ...; the last period of a year is shorter, 27-31 Dec); time stamp of the source at the period centre; points are matched by the whole period, sat_time = period centre; composites missing in 2019-2021 (no_file)
 
 ERDDAP_OCCCI_CHL_8D:
@@ -102,6 +107,7 @@ ERDDAP_OCCCI_CHL_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0, 100]
   units: mg m-3
+  recommended: 'method = "median", tolerance = list(km = 8, time = 0)'
   description: ESA OC-CCI v6.0 chlorophyll-a (multi-sensor product by ESA), 8-day composite, 4 km, 1997-09 onwards, no gaps; 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period start; points are matched by the whole period, sat_time = period centre
 
 ERDDAP_MODIS_AQUA_PAR_8D:
@@ -118,6 +124,7 @@ ERDDAP_MODIS_AQUA_PAR_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0, 80]
   units: einstein m-2 day-1
+  recommended: 'method = "closest"'
   description: MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022 SQ, 8-day composite, 4 km, 2002-07 to 2023-09 (science quality ends there); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period centre; points are matched by the whole period, sat_time = period centre; no data in polar night; some composites are missing on the server (e.g. 2020-08-08 to 2020-09-01, status no_file)
 
 ERDDAP_MODIS_AQUA_KD490_8D:
@@ -134,6 +141,7 @@ ERDDAP_MODIS_AQUA_KD490_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0.01, 6.4]
   units: m-1
+  recommended: 'method = "median", tolerance = list(km = 8, time = 0)'
   description: MODIS Aqua diffuse attenuation coefficient at 490 nm (Kd_490, NASA KD2 algorithm), R2022 SQ, 8-day composite, 4 km, 2002-07 onwards; fixed NASA 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period centre; points are matched by the whole period, sat_time = period centre; gaps under clouds and ice
 
 ERDDAP_OCCCI_KD490_8D:
@@ -150,6 +158,7 @@ ERDDAP_OCCCI_KD490_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0.01, 6.4]
   units: m-1
+  recommended: 'method = "median", tolerance = list(km = 8, time = 0)'
   description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_8D), multi-sensor, 8-day composite, 4 km, 1997-09 onwards; 8-day periods from 1 January (the last period of a year is shorter); time stamp of the source at the period start; points are matched by the whole period, sat_time = period centre
 
 ERDDAP_MODIS_AQUA_KD490_1D:
@@ -165,6 +174,7 @@ ERDDAP_MODIS_AQUA_KD490_1D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 0.5 days}
   valid_range: [0.01, 6.4]
   units: m-1
+  recommended: 'method = "median", tolerance = list(km = 8, time = "1 day")'
   description: MODIS Aqua diffuse attenuation coefficient at 490 nm (Kd_490, NASA KD2 algorithm), R2022 SQ, daily, 4 km, 2002-07 onwards; time stamp of the source at noon (day centre); many gaps under clouds and ice (use fallback = TRUE or method = "mean" with a window of several days)
 
 ERDDAP_OCCCI_KD490_1D:
@@ -180,6 +190,7 @@ ERDDAP_OCCCI_KD490_1D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 0.5 days}
   valid_range: [0.01, 6.4]
   units: m-1
+  recommended: 'method = "median", tolerance = list(km = 8, time = "1 day")'
   description: ESA OC-CCI v6.0 diffuse attenuation coefficient at 490 nm (kd_490, Lee et al. 2005 algorithm, not the NASA KD2 of ERDDAP_MODIS_AQUA_KD490_1D), multi-sensor, daily, 4 km, 1997-09 onwards; time stamp of the source at 00:00 (day start); many gaps under clouds and ice (use fallback = TRUE or method = "mean" with a window of several days)
 
 NASA_MODIS_AQUA_PAR_8D:
@@ -194,6 +205,7 @@ NASA_MODIS_AQUA_PAR_8D:
   default_tolerance: {lat: 0.05, lon: 0.05, time: 4 days}
   valid_range: [0, 80]
   units: einstein m-2 day-1
+  recommended: 'method = "closest"'
   description: NASA OB.DAAC MODIS Aqua photosynthetically available radiation (PAR) at the sea surface, R2022, 8-day composite, 4 km, 2002-07 onwards (continues after the end of ERDDAP_MODIS_AQUA_PAR_8D in 2023-09); fixed NASA 8-day periods from 1 January (the last period of a year is shorter); period start and end from the NASA catalog; points are matched by the whole period, sat_time = period centre; needs Earthdata Login (EARTHDATA_USERNAME, EARTHDATA_PASSWORD); a global file (~25 MB) is downloaded only when no cached crop covers the request; the cache keeps compressed crops of the regions requested so far, rounded out to whole degrees (nearby regions merged into one crop); no data in polar night
 
 UB_AMSR_ASI_SIC_1D:
@@ -215,6 +227,7 @@ UB_AMSR_ASI_SIC_1D:
   valid_range: [0, 100]
   units: percent
   # whole files are cached (~330 MB per year): see clear_cache()
+  recommended: 'method = "gauss", sigma_km = 3, tolerance = list(time = 0)'
   description: Uni Bremen ASI sea ice concentration v5.4, Arctic, daily, 6.25 km (AMSR-E/AMSR2), ~330 MB per year
 
 AWI_CS2SMOS_SIT_7D:
@@ -236,6 +249,7 @@ AWI_CS2SMOS_SIT_7D:
   period: 7 days   # windows overlap (one per day): use method closest
   default_tolerance: {"y": 12500, "x": 12500, time: 3.5 days}
   units: m
+  recommended: 'method = "closest"'
   description: AWI CryoSat-2/SMOS sea ice thickness v2.06, Arctic, 7-day windows (one file per day, ~1.6 MB; windows overlap, use method closest), 25 km, Oct-Apr; window start and end dates from the file name; sat_time = window centre
 
 # Copernicus Marine (https://data.marine.copernicus.eu/). Read from the
@@ -256,6 +270,7 @@ COPERN_ARC_SIC_NRT_1D:
   default_tolerance: {lat: 0.005, lon: 0.005, time: 0.5 days}
   valid_range: [0, 100]
   units: percent
+  recommended: 'method = "mean", tolerance = list(km = 4, time = 0)'
   description: Copernicus Arctic sea ice concentration L4, near real time (DMI ASIP / OSI SAF), daily, 0.01 degree, 2024-11-11 onwards
 
 COPERN_ARC_SIC_MY_1D:
@@ -274,6 +289,7 @@ COPERN_ARC_SIC_MY_1D:
   default_tolerance: {"y": 500, "x": 500, time: 0.5 days}
   valid_range: [0, 100]
   units: percent
+  recommended: 'method = "mean", tolerance = list(km = 4, time = 0)'
   description: Copernicus Arctic sea ice concentration L4, multi-year reprocessed (DMI ASIP / OSI SAF), daily, 1 km polar stereographic, 2014-10-03 to 2024-10-02
 
 COPERN_ARC_SST_1D:
@@ -294,6 +310,7 @@ COPERN_ARC_SST_1D:
   units_convert: {analysed_st: K_to_C, sea_ice_fraction: fraction_to_percent}
   valid_range: {analysed_st: [-70, 40], sea_ice_fraction: [0, 100]}
   units: {analysed_st: degree_C, sea_ice_fraction: percent}
+  recommended: 'method = "closest"'
   description: Copernicus/DMI Arctic sea and sea ice surface temperature L4, multi-year reprocessed, daily, 0.05 degree, 58-90 N, 1982 onwards
 
 COPERN_ARC_CHL_1D:
@@ -310,6 +327,7 @@ COPERN_ARC_CHL_1D:
   default_tolerance: {lat: 0.015, lon: 0.045, time: 0.5 days}
   valid_range: [0, 100]
   units: mg m-3
+  recommended: 'method = "median", tolerance = list(km = 8, time = "1 day")'
   description: Copernicus Arctic ocean colour chlorophyll-a L3, multi-year, multi-sensor, daily, 4 km, 66-90 N, 1997-09 onwards (gaps under clouds and ice)
 
 # MODEL, not observations: the TOPAZ-ECOSMO biogeochemical reanalysis of the
@@ -333,4 +351,5 @@ COPERN_ARC_BGC_MODEL_MY_1D:
   # wide ranges: catch sign or scale errors, not unusual values
   valid_range: {chl: [0, 100], phyc: [0, 100], zooc: [0, 100], nppv: [0, 1000], no3: [0, 100], po4: [0, 10], si: [0, 200], o2: [0, 1000], kd: [0, 10]}
   units: {chl: mg m-3, phyc: mmol m-3, zooc: mmol m-3, nppv: mg m-3 day-1, no3: mmol m-3, po4: mmol m-3, si: mmol m-3, o2: mmol m-3, kd: m-1}
+  recommended: 'method = "closest"'
   description: MODEL (not observations) - Copernicus Arctic biogeochemistry reanalysis TOPAZ-ECOSMO, surface (3 m), daily, 0.25 degree, 43.5-90 N, 2007-2022; chl chlorophyll-a, phyc/zooc phyto/zooplankton carbon, nppv net primary production, no3/po4/si nutrients, o2 oxygen, kd light attenuation

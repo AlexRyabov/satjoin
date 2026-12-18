@@ -1,0 +1,161 @@
+---
+title: "Choosing the matching window and method"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Choosing the matching window and method}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+`add_remote()` takes a value from a gridded product for every row of your
+table. Two choices decide what that value means: the **window**
+(`tolerance`), which says which cells and time steps may be used, and the
+**method**, which says how they are combined. This vignette explains how
+satjoin applies them and gives starting points for every dataset alias.
+`list_datasets()` shows the recommended setup of each alias in the column
+`recommended`.
+
+These are starting points, not rules. Always look at the statistics
+columns (`stats = TRUE`) before you trust a value.
+
+## How the window works
+
+### Time
+
+`tolerance = list(time = T)` uses every time step whose period overlaps
+`[t - T, t + T]`, where `t` is the time of the row (both ends included,
+periods are `[start, end)`).
+
+* Daily data, `time = 0`: only the day that contains `t`.
+* Daily data, default `time = "0.5 days"`: **two** days, the day of `t`
+  and the neighbouring day the window reaches (for a date without a time,
+  the day before). `closest` takes the day of `t`; `mean`, `median` and
+  `gauss` pool both. Set `time = 0` to average over one day only.
+* Daily data, `time = "1 day"`: 3 days; `time = "5 days"`: 11 days.
+* 8-day composites, `time = 0`: only the composite that contains `t`.
+  With `time = "4 days"` a window of 8 days usually touches **two**
+  composites, and `mean`, `median` and `gauss` pool both.
+* Overlapping windows (e.g. `AWI_CS2SMOS_SIT_7D`, one 7-day window per
+  day): about seven windows contain any date, so `mean`, `median` and
+  `gauss` pool all of them (with a warning). Use `method = "closest"`,
+  which takes the window centred nearest to `t`.
+
+All time steps in the window weigh the same. `method = "gauss"` weights
+cells by their **distance in space only**, not by their distance in time.
+
+### Space
+
+* `tolerance = list(lat = 0.05, lon = 0.05)` (or `x`, `y` on polar grids):
+  a box of half-widths in grid units. A degree of longitude is only about
+  21 km at 79 N, so a box in degrees is narrow in the east-west direction
+  at high latitudes.
+* `tolerance = list(km = 10)`: all cells whose centre lies within 10 km of
+  the point (great-circle distance). Usually the better choice in polar
+  regions.
+* `method = "gauss", sigma_km = s`: weights `exp(-d^2 / (2 s^2))`. The
+  window defaults to `km = 3 * s` (about 99 % of the weight). A smaller
+  `km` gives a warning and cuts the Gaussian; leave `km` out.
+
+### Methods
+
+| Method | Value | Use when |
+|---|---|---|
+| `closest` | the cell (and step) containing the point | the product is gap-free and you want the native value |
+| `mean` | mean of all valid cells in the window | smooth fields, few outliers |
+| `median` | median of all valid cells | skewed fields (chlorophyll, Kd), noisy pixels |
+| `gauss` | distance-weighted mean | you want an explicit spatial scale `sigma_km` |
+
+`closest` with `fallback = TRUE` takes the next nearest time step in the
+window when the nearest one has no value (clouds).
+
+## General rules
+
+1. **The window must be at least one grid cell.** A radius smaller than
+   half a cell returns the nearest cell anyway. For averaging use one to
+   two cells; for `gauss` use `sigma_km` of about half to one cell (below a third
+   of a cell `add_remote()` warns that the result is the nearest cell).
+2. **Match the window in time to the window in space.** Sea ice in Fram
+   Strait drifts on average about 14-17 km per day, and the ice edge can
+   move up to about 100 km per day during storms (Widell et al. 2003;
+   FRAMZY 2008 drift-buoy experiment). A window of +-5 days on daily ice data
+   therefore mixes ice positions about 100 km apart, which no 6 km kernel
+   can repair.
+3. **Gap-free products need no time window.** Passive-microwave sea ice,
+   L4 SST and model output have a value every day: keep the day of the
+   sample.
+4. **Gappy products need a small time window or `fallback`.** Ocean colour
+   and Kd have gaps under clouds and ice. Widen time by 1-3 days, or use
+   `closest` with `fallback = TRUE`. NASA ocean-colour validation uses a
+   5 x 5 box of 1 km pixels within +-3 h (Bailey and Werdell 2006); on
+   4 km composites a radius of 6-10 km is the comparable scale.
+5. **Use `median` for chlorophyll and Kd.** They are roughly log-normal,
+   and single high pixels pull the mean up.
+6. **Check the statistics.** `_n` is the number of cells used, `_sd` their
+   spread, `_neff` (gauss) the effective number of cells, `_dist_km` and
+   `_dt_days` (closest) how far the used cell is from the sample. A
+   large `_sd` near the ice edge or a front tells you that the window
+   averages different water masses.
+7. **One product per column.** satjoin never mixes datasets; compare
+   products only as separate columns.
+
+## Example: sea ice concentration at stations
+
+```{r}
+options(satjoin.cache = "path/to/cache")
+meta <- add_remote(meta, "UB_AMSR_ASI_SIC_1D",
+                   by = c(lat = "lat", lon = "long", time = "date_time"),
+                   method = "gauss", sigma_km = 3,   # window 9 km, ~6 cells
+                   tolerance = list(time = 0),         # the day of the sample
+                   stats = TRUE, names = "ice_ub")
+```
+
+The UB ASI grid is 6.25 km. The 89 GHz channels used by ASI see a spot of
+about 3 x 5 km (AMSR2; about 4 x 6 km for AMSR-E), but the weather filter
+uses the 19-37 GHz channels with footprints of 7 x 12 to 14 x 22 km, so
+the effective resolution near the ice edge is coarser than the grid. A
+Gaussian of 3 km smooths over about one cell without blurring the edge.
+`time = 0` keeps the day of the sample; the default `"0.5 days"` would
+pool two daily maps.
+
+A setup such as `tolerance = list(km = 6, time = "5 days"),
+method = "gauss", sigma_km = 6` pools 11 daily maps with equal weight and
+cuts the Gaussian at one sigma (warning): the result is close to an
+11-day mean of about three cells.
+
+## Recommended setups per alias
+
+| Alias | Grid / period | Recommended | Also OK | Avoid |
+|---|---|---|---|---|
+| `UB_AMSR_ASI_SIC_1D` | 6.25 km, daily | `gauss`, `sigma_km = 3`, `time = 0` | `closest`; `mean`, `km = 6-10`; time up to `"1 day"` | time windows longer than 1-2 days |
+| `COPERN_ARC_SIC_MY_1D` | 1 km, daily | `mean`, `km = 3-5`, `time = 0` | `gauss`, `sigma_km = 2`; `closest` | long time windows |
+| `COPERN_ARC_SIC_NRT_1D` | 0.01 deg, daily | `mean`, `km = 3-5`, `time = 0` | `gauss`, `sigma_km = 2`; `closest` | long time windows |
+| `AWI_CS2SMOS_SIT_7D` | 25 km, 7-day windows, overlapping | `closest` | | `mean`, `median`, `gauss` |
+| `ERDDAP_MUR_SST_1D` | 0.01 deg, daily L4 | `gauss`, `sigma_km = 5`, `time = 0` | `closest`; `mean`, `km = 5-10` | time windows |
+| `COPERN_ARC_SST_1D` | 0.05 deg, daily L4 | `closest` | `gauss`, `sigma_km = 5` | time windows |
+| `ERDDAP_MODIS_AQUA_CHL_8D` | 4 km, 8-day | `median`, `km = 8`, `time = 0` | `closest` | `time = "4 days"` with averaging |
+| `ERDDAP_OCCCI_CHL_8D` | 4 km, 8-day | `median`, `km = 8`, `time = 0` | `closest` | `time = "4 days"` with averaging |
+| `ERDDAP_MODIS_AQUA_KD490_8D` | 4 km, 8-day | `median`, `km = 8`, `time = 0` | `closest` | `time = "4 days"` with averaging |
+| `ERDDAP_OCCCI_KD490_8D` | 4 km, 8-day | `median`, `km = 8`, `time = 0` | `closest` | `time = "4 days"` with averaging |
+| `ERDDAP_MODIS_AQUA_PAR_8D` | 4 km, 8-day | `closest` | `mean`, `km = 10`, `time = 0` | |
+| `NASA_MODIS_AQUA_PAR_8D` | 4 km, 8-day | `closest` | `mean`, `km = 10`, `time = 0` | |
+| `COPERN_ARC_CHL_1D` | ~4 km, daily L3 | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
+| `ERDDAP_MODIS_AQUA_KD490_1D` | 4 km, daily | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
+| `ERDDAP_OCCCI_KD490_1D` | 4 km, daily | `median`, `km = 8`, `time = "1 day"` | `closest`, `fallback = TRUE`, `time = "3 days"` | `mean` |
+| `COPERN_ARC_BGC_MODEL_MY_1D` | 0.25 deg, daily, model | `closest` | `gauss`, `sigma_km = 15` | |
+
+## References
+
+* Bailey, S. W. and Werdell, P. J. (2006). A multi-sensor approach for the
+  on-orbit validation of ocean color satellite data products. Remote
+  Sensing of Environment 102, 12-23.
+* Spreen, G., Kaleschke, L. and Heygster, G. (2008). Sea ice remote
+  sensing using AMSR-E 89-GHz channels. Journal of Geophysical Research
+  113, C02S03.
+* Widell, K., Østerhus, S. and Gammelsrød, T. (2003). Sea ice velocity in
+  the Fram Strait monitored by moored instruments. Geophysical Research
+  Letters 30, 1982.
+* WMO OSCAR, AMSR2 instrument: https://space.oscar.wmo.int/instruments/view/amsr2

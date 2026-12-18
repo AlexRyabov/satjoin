@@ -122,6 +122,7 @@ test_that("cmr catalog: no granules gives an empty catalog", {
 local_earthdata_server <- function(files, user = "u", password = "p",
                                    login = "https://urs.earthdata.nasa.gov",
                                    archive_status = NULL,
+                                   login_error = NULL,
                                    env = parent.frame()) {
   log <- new.env()
   log$hits <- list()
@@ -141,14 +142,24 @@ local_earthdata_server <- function(files, user = "u", password = "p",
         return(httr2::response(401, body = charToRaw(
           "Credentials (username, password) are invalid")))
       }
+      if (!is.null(login_error)) {
+        # As Earthdata does: unencoded spaces in error_msg.
+        return(redirect(paste0("https://archive.example.org/login?error=",
+                               "access_denied&state=x&error_msg=",
+                               login_error)))
+      }
       return(redirect(paste0("/login-done?state=", u$query$state)))
     }
     if (u$path == "/login-done") {
       # Relative location on the login host, then on to the file host.
       return(redirect(paste0("https://files.example.org/", u$query$state,
-                             "?signature=x")))
+                             "?Signature=a/b+c==&Key-Pair-Id=K")))
     }
     if (u$hostname == "files.example.org") {
+      # A signed link (as CloudFront): the query must arrive as sent.
+      if (!grepl("?Signature=a/b+c==&Key-Pair-Id=K", req$url, fixed = TRUE)) {
+        return(httr2::response(403))
+      }
       f <- unname(files[basename(u$path)])
       if (is.na(f)) return(httr2::response(404))
       return(httr2::response(200, body = readBin(f, "raw",
@@ -187,7 +198,10 @@ test_that("earthdata_download: wrong login, missing login, missing file", {
   local_earthdata_server(files)
   withr::local_envvar(EARTHDATA_USERNAME = "u", EARTHDATA_PASSWORD = "bad")
   err <- expect_error(earthdata_download(url, dest), "refused")
-  expect_s3_class(err, "dd_fetch_error")
+  # Not a per-file fetch error: add_remote() stops instead of trying the
+  # next files (Earthdata locks the profile after repeated failures).
+  expect_s3_class(err, "dd_auth_error")
+  expect_false(inherits(err, "dd_fetch_error"))
   expect_false(grepl("bad", conditionMessage(err)))
   withr::local_envvar(EARTHDATA_USERNAME = "", EARTHDATA_PASSWORD = "")
   expect_error(earthdata_download(url, dest), "EARTHDATA_USERNAME")
@@ -347,3 +361,40 @@ test_that("cmr crops of distant regions are kept apart", {
   expect_match(terra::describe(file.path(cache, "PAR_TEST", "files",
                                          crops[1])), "DEFLATE", all = FALSE)
 })
+
+test_that("a refused login stops add_remote at the first file", {
+  withr::local_options(satjoin.cache = withr::local_tempdir())
+  withr::local_envvar(EARTHDATA_USERNAME = "u", EARTHDATA_PASSWORD = "bad")
+  dir <- withr::local_tempdir()
+  files <- make_par_files(dir, starts, par_id(starts, ends))
+  log <- local_earthdata_server(files)
+  local_mocked_bindings(cmr_search = function(ds, time_range = NULL) {
+    lapply(seq_along(starts), function(i) {
+      cmr_entry(par_id(starts[i], ends[i]), starts[i], ends[i])
+    })
+  })
+  meta <- data.frame(lat = c(79.1, 80.3), lon = c(2.1, 5.5),
+                     date = c("2024-07-05", "2024-07-12"))
+  expect_error(add_remote(meta, par_ds(), tolerance = list(lat = 0, lon = 0,
+                                                           time = 0)),
+               class = "dd_auth_error")
+  login_hits <- vapply(log$hits, `[[`, "", "host") == "urs.earthdata.nasa.gov"
+  expect_equal(sum(login_hits), 1)
+})
+
+test_that("a licence not agreed in the profile gives a clear error", {
+  dir <- withr::local_tempdir()
+  files <- make_par_files(dir, starts[1], par_id(starts[1], ends[1]))
+  url <- paste0("https://archive.example.org/public/", names(files))
+  dest <- file.path(withr::local_tempdir(), "a.nc")
+  withr::local_envvar(EARTHDATA_USERNAME = "u", EARTHDATA_PASSWORD = "p")
+  local_earthdata_server(files, login_error = paste(
+    "Please update your profile for application required attributes",
+    "Agreed To Meris Eula,Agreed To Sentinel Eula"))
+  err <- expect_error(earthdata_download(url, dest), "access_denied")
+  expect_s3_class(err, "dd_auth_error")
+  expect_match(conditionMessage(err), "Agreed To Meris Eula")
+  expect_match(conditionMessage(err), "profile")
+  expect_false(file.exists(dest))
+})
+

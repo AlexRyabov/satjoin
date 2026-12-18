@@ -396,3 +396,14 @@ test_that("values n_cells counts the valid cells used", {
   ex <- extract_values(plan, p, ds)
   expect_equal(c(ex$values$n_cells, ex$values$n_files_planned), c(9L, 1L))
 })
+
+test_that("categorical layers (flag_values) give their stored numbers", {
+  r <- terra::rast(nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 78,
+                   ymax = 80, vals = c(1, 2, 2, 1))
+  names(r) <- "z"
+  levels(r) <- data.frame(id = 1:2, label = c("ice", "land"))
+  expect_true(terra::is.factor(r))
+  g <- new_grid(list(r), step = NULL, alias = "T", layer_var = "z")
+  expect_false(any(terra::is.factor(g$pieces[[1]])))
+  expect_equal(as.vector(terra::values(g$pieces[[1]])), c(1, 2, 2, 1))
+})

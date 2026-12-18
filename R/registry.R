@@ -248,13 +248,17 @@ check_renamed_from <- function(raw) {
 #' @inheritParams get_dataset
 #'
 #' @return A data frame with one row per alias and columns `alias`, `source`,
-#'   `dataset_id`, `variables` (comma-separated) and `description`.
+#'   `dataset_id`, `variables` (comma-separated), `description` and
+#'   `recommended` (suggested [add_remote()] arguments as R code; reasons in
+#'   `vignette("matching-windows")`).
 #' @export
 #' @examples
 #' tab <- list_datasets()
 #' tab[, c("alias", "source")]
 #' # All ERDDAP datasets:
 #' tab$alias[tab$source == "erddap"]
+#' # Suggested window and method of each alias:
+#' tab[, c("alias", "recommended")]
 list_datasets <- function(registry = load_datasets()) {
   field <- function(name) {
     vapply(registry, function(d) {
@@ -268,6 +272,7 @@ list_datasets <- function(registry = load_datasets()) {
     dataset_id = field("dataset_id"),
     variables = field("variables"),
     description = field("description"),
+    recommended = field("recommended"),
     stringsAsFactors = FALSE
   )
 }
@@ -282,6 +287,11 @@ print.dd_dataset <- function(x, ...) {
   cli::cli_text("{.strong {alias}} ({src}{id})")
   if (!is.null(desc)) cli::cli_text("{desc}")
   cli::cli_text("Variables: {.val {vars}}")
+  rec <- x[["recommended"]]
+  if (!is.null(rec)) {
+    cli::cli_text("Recommended: {.code {rec}} \\
+                   (see {.code vignette(\"matching-windows\")})")
+  }
   invisible(x)
 }
 
@@ -357,6 +367,19 @@ validate_dataset <- function(alias, entry) {
     }
     if (src == "local" && !rlang::is_string(entry[["path"]])) {
       add("`path` is required for source 'local'")
+    }
+  }
+
+  rec <- entry[["recommended"]]
+  if (!is.null(rec)) {
+    parsed <- if (rlang::is_string(rec)) {
+      tryCatch(str2lang(paste0("f(", rec, ")")), error = function(e) NULL)
+    }
+    if (is.null(parsed)) {
+      add("`recommended` must be one string of add_remote() arguments")
+    } else if (length(parsed) > 1 &&
+               (is.null(names(parsed)) || any(names(parsed)[-1] == ""))) {
+      add("`recommended` arguments must be named (method = ...)")
     }
   }
 

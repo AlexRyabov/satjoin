@@ -265,3 +265,38 @@ test_that("removed aliases are not registry aliases or renamed_from names", {
   old <- unlist(lapply(reg, `[[`, "renamed_from"))
   expect_length(intersect(names(removed_aliases), c(names(reg), old)), 0)
 })
+
+test_that("every alias has a valid `recommended` setup", {
+  reg <- load_datasets()
+  for (alias in names(reg)) {
+    ds <- reg[[alias]]
+    rec <- ds[["recommended"]]
+    expect_true(rlang::is_string(rec), label = paste(alias, "recommended"))
+    args <- as.list(str2lang(paste0("f(", rec, ")")))[-1]
+    args <- lapply(args, eval, envir = baseenv())
+    expect_true(all(names(args) %in% names(formals(add_remote))),
+                label = paste(alias, "argument names"))
+    method <- args$method %||% "closest"
+    expect_true(method %in% c("closest", "mean", "median", "gauss"))
+    # The window resolves without errors or warnings for this dataset.
+    expect_no_warning(expect_no_error({
+      sigma <- check_sigma(args$sigma_km, method)
+      tol <- resolve_tolerance(args$tolerance, ds, sigma)
+      if (!is.null(tol$km) && !is.null(sigma)) warn_short_window(tol$km, sigma)
+    }), message = paste(alias, rec))
+  }
+  tab <- list_datasets(reg)
+  expect_equal(tab$recommended, unname(vapply(reg, `[[`, "", "recommended")))
+})
+
+test_that("`recommended` must be named add_remote() arguments", {
+  base <- list(source = "local", path = ".", variables = "z",
+               dims = list(lat = "lat", lon = "lon", time = "time"))
+  expect_length(validate_dataset("A", c(base, recommended = 'method = "mean"')), 0)
+  expect_match(validate_dataset("A", c(base, recommended = "method = (")),
+               "one string")
+  expect_match(validate_dataset("A", c(base, list(recommended = c("a", "b")))),
+               "one string")
+  expect_match(validate_dataset("A", c(base, recommended = '"mean"')),
+               "must be named")
+})

@@ -52,8 +52,9 @@
 #' with normalised weights (divisor `sum w`, not `n - 1` as in `"mean"`). `sat_lat`/`sat_lon` are
 #' the weighted mean position, and `n_eff` = `(sum w)^2 / sum w^2` in the
 #' match table is the effective number of cells: small when most of the
-#' window is cloudy. When `sigma_km` is smaller than a grid cell the value
-#' is close to the nearest cell (warning).
+#' window is cloudy. When `sigma_km` is below a third of a grid cell the
+#' value is close to the nearest cell (warning); about half to one cell is a
+#' useful range.
 #'
 #' `meta <- add_remote(meta, alias, ..., fallback = TRUE)` (closest only)
 #' takes the next nearest time step in the window when the nearest one has
@@ -88,27 +89,30 @@
 #' `get_dataset(alias)` shows all settings of one alias (variables, period,
 #' time stamp, default tolerance, coverage).
 #'
-#' | Alias | Variables | Data |
-#' |---|---|---|
-#' | `ERDDAP_MUR_SST_1D` | `analysed_sst` | MUR sea surface temperature L4, daily, 0.01 deg |
-#' | `ERDDAP_MODIS_AQUA_CHL_8D` | `chlor_a` | MODIS Aqua chlorophyll-a, 8-day, 4 km, 2002-07 onwards |
-#' | `ERDDAP_OCCCI_CHL_8D` | `chlor_a` | ESA OC-CCI chlorophyll-a (multi-sensor), 8-day, 4 km, 1997-09 onwards |
-#' | `ERDDAP_MODIS_AQUA_PAR_8D` | `par` | MODIS Aqua PAR at the surface, 8-day, 4 km, 2002-07 to 2023-09 |
-#' | `ERDDAP_MODIS_AQUA_KD490_8D` | `Kd_490` | MODIS Aqua Kd(490), NASA KD2, 8-day, 4 km, 2002-07 onwards |
-#' | `ERDDAP_OCCCI_KD490_8D` | `kd_490` | OC-CCI Kd(490), Lee algorithm, 8-day, 4 km, 1997-09 onwards |
-#' | `ERDDAP_MODIS_AQUA_KD490_1D` | `Kd_490` | MODIS Aqua Kd(490), NASA KD2, daily, 4 km, 2002-07 onwards |
-#' | `ERDDAP_OCCCI_KD490_1D` | `kd_490` | OC-CCI Kd(490), Lee algorithm, daily, 4 km, 1997-09 onwards |
-#' | `NASA_MODIS_AQUA_PAR_8D` | `par` | MODIS Aqua PAR at the surface from NASA OB.DAAC, 8-day, 4 km, 2002-07 onwards; needs Earthdata Login |
-#' | `UB_AMSR_ASI_SIC_1D` | `z` | Uni Bremen ASI sea ice concentration (AMSR-E/AMSR2), Arctic, daily, 6.25 km |
-#' | `AWI_CS2SMOS_SIT_7D` | `analysis_sea_ice_thickness`, ... | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows (overlapping, use closest), 25 km, Oct-Apr |
-#' | `COPERN_ARC_SIC_NRT_1D` | `sic` | Copernicus Arctic sea ice concentration, near real time, daily, 2024-11 onwards |
-#' | `COPERN_ARC_SIC_MY_1D` | `sic` | Copernicus Arctic sea ice concentration, multi-year, daily, 1 km, 2014-10 to 2024-10 |
-#' | `COPERN_ARC_SST_1D` | `analysed_st`, `sea_ice_fraction` | Copernicus Arctic sea and ice surface temperature (deg C) and ice fraction (%), daily, 1982 onwards |
-#' | `COPERN_ARC_CHL_1D` | `CHL` | Copernicus Arctic chlorophyll-a L3 (multi-sensor), daily, 4 km, 1997-09 onwards |
-#' | `COPERN_ARC_BGC_MODEL_MY_1D` | `chl`, `phyc`, `nppv`, ... | MODEL, not observations: Copernicus Arctic biogeochemistry reanalysis, surface, daily, 0.25 deg, 2007-2022 |
+#' | Alias | Variables | Data | Recommended |
+#' |---|---|---|---|
+#' | `ERDDAP_MUR_SST_1D` | `analysed_sst` | MUR sea surface temperature L4, daily, 0.01 deg | `method = "gauss", sigma_km = 5, tolerance = list(time = 0)` |
+#' | `ERDDAP_MODIS_AQUA_CHL_8D` | `chlor_a` | MODIS Aqua chlorophyll-a, 8-day, 4 km, 2002-07 onwards | `method = "median", tolerance = list(km = 8, time = 0)` |
+#' | `ERDDAP_OCCCI_CHL_8D` | `chlor_a` | ESA OC-CCI chlorophyll-a (multi-sensor), 8-day, 4 km, 1997-09 onwards | `method = "median", tolerance = list(km = 8, time = 0)` |
+#' | `ERDDAP_MODIS_AQUA_PAR_8D` | `par` | MODIS Aqua PAR at the surface, 8-day, 4 km, 2002-07 to 2023-09 | `method = "closest"` |
+#' | `ERDDAP_MODIS_AQUA_KD490_8D` | `Kd_490` | MODIS Aqua Kd(490), NASA KD2, 8-day, 4 km, 2002-07 onwards | `method = "median", tolerance = list(km = 8, time = 0)` |
+#' | `ERDDAP_OCCCI_KD490_8D` | `kd_490` | OC-CCI Kd(490), Lee algorithm, 8-day, 4 km, 1997-09 onwards | `method = "median", tolerance = list(km = 8, time = 0)` |
+#' | `ERDDAP_MODIS_AQUA_KD490_1D` | `Kd_490` | MODIS Aqua Kd(490), NASA KD2, daily, 4 km, 2002-07 onwards | `method = "median", tolerance = list(km = 8, time = "1 day")` |
+#' | `ERDDAP_OCCCI_KD490_1D` | `kd_490` | OC-CCI Kd(490), Lee algorithm, daily, 4 km, 1997-09 onwards | `method = "median", tolerance = list(km = 8, time = "1 day")` |
+#' | `NASA_MODIS_AQUA_PAR_8D` | `par` | MODIS Aqua PAR at the surface from NASA OB.DAAC, 8-day, 4 km, 2002-07 onwards; needs Earthdata Login | `method = "closest"` |
+#' | `UB_AMSR_ASI_SIC_1D` | `z` | Uni Bremen ASI sea ice concentration (AMSR-E/AMSR2), Arctic, daily, 6.25 km | `method = "gauss", sigma_km = 3, tolerance = list(time = 0)` |
+#' | `AWI_CS2SMOS_SIT_7D` | `analysis_sea_ice_thickness`, ... | AWI CryoSat-2/SMOS sea ice thickness, 7-day windows (overlapping, use closest), 25 km, Oct-Apr | `method = "closest"` |
+#' | `COPERN_ARC_SIC_NRT_1D` | `sic` | Copernicus Arctic sea ice concentration, near real time, daily, 2024-11 onwards | `method = "mean", tolerance = list(km = 4, time = 0)` |
+#' | `COPERN_ARC_SIC_MY_1D` | `sic` | Copernicus Arctic sea ice concentration, multi-year, daily, 1 km, 2014-10 to 2024-10 | `method = "mean", tolerance = list(km = 4, time = 0)` |
+#' | `COPERN_ARC_SST_1D` | `analysed_st`, `sea_ice_fraction` | Copernicus Arctic sea and ice surface temperature (deg C) and ice fraction (%), daily, 1982 onwards | `method = "closest"` |
+#' | `COPERN_ARC_CHL_1D` | `CHL` | Copernicus Arctic chlorophyll-a L3 (multi-sensor), daily, 4 km, 1997-09 onwards | `method = "median", tolerance = list(km = 8, time = "1 day")` |
+#' | `COPERN_ARC_BGC_MODEL_MY_1D` | `chl`, `phyc`, `nppv`, ... | MODEL, not observations: Copernicus Arctic biogeochemistry reanalysis, surface, daily, 0.25 deg, 2007-2022 | `method = "closest"` |
 #'
 #' For composites (8-day, 7-day) the whole period is matched; `sat_time` in
-#' the match table is the period centre.
+#' the match table is the period centre. The column Recommended gives
+#' starting points for `tolerance` and `method` (also in
+#' `list_datasets()$recommended`); `vignette("matching-windows")` explains
+#' them.
 #'
 #' @param meta A data frame with one row per sample.
 #' @param alias Dataset alias from the registry (see [list_datasets()]), or
